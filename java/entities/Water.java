@@ -3,6 +3,7 @@ package entities;
 import static java.lang.Math.abs;
 
 public class Water extends Entity{
+    private String type;
     private double salinity;
     private double pH;
     private double purity;
@@ -10,10 +11,7 @@ public class Water extends Entity{
     private double contaminantIndex;
     private boolean isFrozen;
 
-    public Water(String name, double mass) {
-        super(name, mass);
-    }
-    public Water(String name, double mass, double salinity, double pH, double purity, double turbidity, double contaminantIndex, boolean isFrozen) {
+    public Water(String name, double mass, String type, double salinity, double pH, double purity, double turbidity, double contaminantIndex, boolean isFrozen) {
         super(name, mass);
         this.salinity = salinity;
         this.pH = pH;
@@ -21,6 +19,7 @@ public class Water extends Entity{
         this.turbidity = turbidity;
         this.contaminantIndex = contaminantIndex;
         this.isFrozen = isFrozen;
+        this.type = type;
     }
 
     public double water_quality() {

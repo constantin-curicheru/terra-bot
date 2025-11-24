@@ -1,11 +1,12 @@
 package entities.Air;
 
-public class Temperate extends Air {
+public class TemperateAir extends Air {
     private static final double MAX_SCORE = 84;
     private double pollenLevel;
 
-    public Temperate(String name, double mass) {
-        super(name, mass);
+    public TemperateAir(String name, double mass, double humidity, double temperature, double oxygenLevel, double pollenLevel) {
+        super(name, mass, humidity, temperature, oxygenLevel);
+        this.pollenLevel = pollenLevel;
     }
 
     @Override

@@ -1,0 +1,215 @@
+package main;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import entities.Air.*;
+import entities.Animals.*;
+import entities.Plant.*;
+import entities.Soil.*;
+import entities.Water;
+import fileio.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+@Getter
+@Setter
+public class Simulation {
+    private boolean is_started;
+    private Map map;
+    private Robot robot;
+    SimulationInput simulationInput;
+
+
+    public boolean isSimulationStarted() {
+        return is_started;
+    }
+
+    public void test(InputLoader input, ArrayNode result) {
+        ArrayList<SimulationInput> simulations = input.getSimulations();
+        simulationInput = simulations.getFirst();
+        ArrayList<CommandInput> commands = input.getCommands();
+        CommandRunner commandRunner = new CommandRunner();
+
+
+        //commands.sort(Comparator.comparingInt(CommandInput::getTimestamp));
+        for (CommandInput command : commands) {
+            ObjectNode objectNode = commandRunner.run(command, this);
+            result.add(objectNode);
+
+        }
+
+    }
+
+    public void startSimulation() {
+        is_started = true;
+        String[] dimensions = simulationInput.getTerritoryDim().split("x");
+        map = new Map(Integer.parseInt(dimensions[0]), Integer.parseInt(dimensions[1]));
+        robot = new Robot();
+        robot.setEnergyPoints(simulationInput.getEnergyPoints());
+
+        List<AirInput> airInputs = simulationInput.getTerritorySectionParams().getAir();
+        for (AirInput airInput : airInputs) {
+            List<PairInput> sections = airInput.getSections();
+            for (PairInput section : sections) {
+                int x = section.getX();
+                int y = section.getY();
+                map.add_entity(get_specific_air(airInput), x, y);
+            }
+        }
+
+        List<SoilInput> SoilInputs = simulationInput.getTerritorySectionParams().getSoil();
+        for (SoilInput soilInput : SoilInputs) {
+            List<PairInput> sections = soilInput.getSections();
+            for (PairInput section : sections) {
+                int x = section.getX();
+                int y = section.getY();
+                map.add_entity(get_specific_soil(soilInput), x, y);
+            }
+        }
+
+        List<WaterInput> waterInputs = simulationInput.getTerritorySectionParams().getWater();
+        for (WaterInput waterInput : waterInputs) {
+            List<PairInput> sections = waterInput.getSections();
+            for (PairInput section : sections) {
+                int x = section.getX();
+                int y = section.getY();
+                map.add_entity(get_water(waterInput), x, y);
+            }
+        }
+
+        List<PlantInput> plantInputs = simulationInput.getTerritorySectionParams().getPlants();
+        for (PlantInput plantInput : plantInputs) {
+            List<PairInput> sections = plantInput.getSections();
+            for (PairInput section : sections) {
+                int x = section.getX();
+                int y = section.getY();
+                map.add_entity(get_specific_plant(plantInput), x, y);
+            }
+        }
+
+        List<AnimalInput> animalInputs = simulationInput.getTerritorySectionParams().getAnimals();
+        for (AnimalInput animalInput : animalInputs) {
+            List<PairInput> sections = animalInput.getSections();
+            for (PairInput section : sections) {
+                int x = section.getX();
+                int y = section.getY();
+                map.add_entity(get_specific_animal(animalInput), x, y);
+            }
+        }
+    }
+
+    public void printEnvConditions() {
+        if (robot == null || map == null) {
+            return;
+        }
+        int x = robot.getX();
+        int y = robot.getY();
+
+        Square currSquare = map.get_square(x, y);
+        System.out.println(currSquare.getSoil().toString());
+    }
+
+
+
+    public void endSimulation() {
+        is_started = false;
+        map = null;
+        robot = null;
+    }
+
+    private Soil get_specific_soil(SoilInput soilInput) {
+        String type = soilInput.getType();
+        String name = soilInput.getName();
+        double mass = soilInput.getMass();
+        double nitrogen = soilInput.getNitrogen();
+        double waterRetention = soilInput.getWaterRetention();
+        double soilpH = soilInput.getSoilpH();
+        double organicMatter = soilInput.getOrganicMatter();
+        double leafLitter = soilInput.getLeafLitter();
+        double waterLogging = soilInput.getWaterLogging();
+        double permafrostDepth = soilInput.getPermafrostDepth();
+        double rootDensity = soilInput.getRootDensity();
+        double salinity = soilInput.getSalinity();
+
+        return switch (type) {
+            case "ForestSoil" -> new ForestSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, leafLitter);
+            case "SwampSoil" -> new SwampSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, waterLogging);
+            case "DesertSoil" -> new DesertSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, salinity);
+            case "GrasslandSoil" -> new GrasslandSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, rootDensity);
+            case "TundraSoil" -> new TundraSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, permafrostDepth);
+            default -> null;
+        };
+    }
+
+    private Air get_specific_air(AirInput airInput) {
+        String type = airInput.getType();
+        String name = airInput.getName();
+        double mass = airInput.getMass();
+        double humidity = airInput.getHumidity();
+        double temperature = airInput.getTemperature();
+        double oxygenLevel = airInput.getOxygenLevel();
+        double dustParticles = airInput.getDustParticles();
+        double altitude = airInput.getAltitude();
+        double pollenLevel = airInput.getPollenLevel();
+        double co2Level = airInput.getCo2Level();
+        double iceCrystalConcentration = airInput.getIceCrystalConcentration();
+
+        return switch (type) {
+            case "DesertAir" -> new DesertAir(name, mass, humidity, temperature, oxygenLevel, dustParticles);
+            case "MountainAir" -> new MountainAir(name, mass, humidity, temperature, oxygenLevel, altitude);
+            case "PolarAir" -> new PolarAir(name, mass, humidity, temperature, oxygenLevel, iceCrystalConcentration);
+            case "TropicalAir" -> new TropicalAir(name, mass, humidity, temperature, oxygenLevel, co2Level);
+            case "TemperateAir" -> new TemperateAir(name, mass, humidity, temperature, oxygenLevel, pollenLevel);
+            default -> null;
+        };
+    }
+
+    private Animal get_specific_animal(AnimalInput animalInput) {
+        String type = animalInput.getType();
+        String name = animalInput.getName();
+        double mass = animalInput.getMass();
+
+        return switch (type) {
+            case "Carnivore" -> new Carnivores(name, mass);
+            case "Herbivore" -> new Herbivores(name, mass);
+            case "Omnivore" -> new Omnivores(name, mass);
+            case "Detritivore" -> new Detritivores(name, mass);
+            case "Parasite" -> new Parasites(name, mass);
+            default -> null;
+        };
+    }
+
+    private Plant get_specific_plant(PlantInput plantInput) {
+        String type = plantInput.getType();
+        String name = plantInput.getName();
+        double mass = plantInput.getMass();
+
+        return switch (type) {
+            case "Algae" -> new Algae(name, mass);
+            case "Ferns" -> new Ferns(name, mass);
+            case "FloweringPlants" -> new FloweringPlants(name, mass);
+            case "GymnospermsPlants" -> new GymnospermsPlants(name, mass);
+            case "Mosses" -> new Mosses(name, mass);
+            default -> null;
+        };
+    }
+
+    private Water get_water(WaterInput waterInput) {
+        String name = waterInput.getName();
+        String type = waterInput.getType();
+        double mass = waterInput.getMass();
+        double salinity = waterInput.getSalinity();
+        double pH = waterInput.getPH();
+        double purity = waterInput.getPurity();
+        double turbidity = waterInput.getTurbidity();
+        double contaminantIndex = waterInput.getContaminantIndex();
+        boolean isFrozen = waterInput.isFrozen();
+
+        return new Water(name, mass, type, salinity, pH, purity, turbidity, contaminantIndex, isFrozen);
+    }
+}

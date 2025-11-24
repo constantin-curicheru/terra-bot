@@ -7,8 +7,11 @@ public abstract class Air extends Entity {
     protected double temperature;
     protected double oxygenLevel;
 
-    public Air(String name, double mass) {
+    public Air(String name, double mass, double humidity, double temperature, double oxygenLevel) {
         super(name, mass);
+        this.humidity = humidity;
+        this.temperature = temperature;
+        this.oxygenLevel = oxygenLevel;
     }
 
     public abstract double getMaxScore();

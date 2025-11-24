@@ -3,18 +3,18 @@ package entities.Plant;
 import entities.Entity;
 
 public abstract class Plant extends Entity {
-    private double growth_rate;
+    private double growth_level;
     private Maturity maturity;
 
-    public Plant(String name) {
-        super(name);
+    public Plant(String name, double mass) {
+        super(name, mass);
         this.maturity = Maturity.YOUNG;
-        this.growth_rate = 0.0;
+        this.growth_level = 0.0;
     }
 
     public void updateMaturity() {
-        if (this.growth_rate >= 1) {
-            this.growth_rate = 0.0;
+        if (this.growth_level >= 1) {
+            this.growth_level = 0.0;
             switch (this.maturity) {
                 case YOUNG:
                     this.maturity = Maturity.MATURE;

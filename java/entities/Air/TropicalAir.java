@@ -1,11 +1,12 @@
 package entities.Air;
 
-public class Tropical extends Air {
+public class TropicalAir extends Air {
     private static final double MAX_SCORE = 82;
     private double co2Level;
 
-    public Tropical(String name, double mass) {
-        super(name, mass);
+    public TropicalAir(String name, double mass, double humidity, double temperature, double oxygenLevel, double co2Level) {
+        super(name, mass, humidity, temperature, oxygenLevel);
+        this.co2Level = co2Level;
     }
 
     @Override

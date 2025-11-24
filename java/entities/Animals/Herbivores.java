@@ -2,7 +2,7 @@ package entities.Animals;
 
 public class Herbivores extends Animal {
     public Herbivores(String name, double mass) {
-        super(name, mass);
+        super(name, mass, State.HUNGRY);
     }
 
     @Override

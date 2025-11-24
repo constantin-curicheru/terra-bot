@@ -8,8 +8,12 @@ public abstract class Soil extends Entity {
     protected double soilpH;
     protected double organicMatter;
 
-    public Soil(String name) {
-        super(name);
+    public Soil(String name, double mass, double nitrogen, double waterRetention, double soilpH, double organicMatter) {
+        super(name, mass);
+        this.nitrogen = nitrogen;
+        this.waterRetention = waterRetention;
+        this.soilpH = soilpH;
+        this.organicMatter = organicMatter;
     }
 
     public abstract double soil_block();

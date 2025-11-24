@@ -1,12 +1,12 @@
 package entities.Air;
 
-public class Desert extends Air {
+public class DesertAir extends Air {
     private static final double MAX_SCORE = 65;
     private double dustParticles;
 
-    public Desert(String name, double mass) {
-        super(name, mass);
-
+    public DesertAir(String name, double mass, double humidity, double temperature, double oxygenLevel, double dustParticles) {
+        super(name, mass, humidity, temperature, oxygenLevel);
+        this.dustParticles = dustParticles;
     }
 
     @Override

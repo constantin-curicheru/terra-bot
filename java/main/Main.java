@@ -3,10 +3,12 @@ package main;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import fileio.InputLoader;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 
 /**
  * The entry point to this homework. It runs the checker that tests your implementation.
@@ -46,6 +48,9 @@ public final class Main {
          * output.add(objectNode);
          *
          */
+
+        Simulation simulation = new Simulation();
+        simulation.test(inputLoader, output);
 
         File outputFile = new File(outputPath);
         outputFile.getParentFile().mkdirs();

@@ -2,7 +2,7 @@ package entities.Animals;
 
 public class Parasites extends Animal {
     public Parasites(String name, double mass) {
-        super(name, mass);
+        super(name, mass, State.HUNGRY);
     }
 
     @Override

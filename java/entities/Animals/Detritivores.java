@@ -2,7 +2,7 @@ package entities.Animals;
 
 public class Detritivores extends Animal {
     public Detritivores(String name, double mass) {
-        super(name, mass);
+        super(name, mass, State.HUNGRY);
     }
 
     @Override
