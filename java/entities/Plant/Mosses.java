@@ -10,7 +10,7 @@ public class Mosses extends Plant {
         return 0.4;
     }
 
-    public Mosses(String name, double mass) {
-        super(name, mass);
+    public Mosses(String name, double mass, String type) {
+        super(name, mass, type);
     }
 }

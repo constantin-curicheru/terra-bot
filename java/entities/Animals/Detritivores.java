@@ -1,12 +1,12 @@
 package entities.Animals;
 
 public class Detritivores extends Animal {
-    public Detritivores(String name, double mass) {
-        super(name, mass, State.HUNGRY);
+    public Detritivores(String name, double mass, String type) {
+        super(name, mass, type, State.HUNGRY);
     }
 
     @Override
-    public double animal_attack() {
-        return (100 - 90) / 10.0;
+    public double animal_possibility_to_attack() {
+        return 90;
     }
 }

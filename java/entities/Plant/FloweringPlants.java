@@ -10,7 +10,7 @@ public class FloweringPlants extends Plant {
         return 0.9;
     }
 
-    public FloweringPlants(String name, double mass) {
-        super(name, mass);
+    public FloweringPlants(String name, double mass, String type) {
+        super(name, mass, type);
     }
 }

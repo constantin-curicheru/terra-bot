@@ -9,7 +9,7 @@ public class Algae extends Plant {
     public double plant_blocking() {
         return 0.2;
     }
-    public Algae(String name, double mass) {
-        super(name, mass);
+    public Algae(String name, double mass, String type) {
+        super(name, mass, type);
     }
 }

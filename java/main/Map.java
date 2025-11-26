@@ -1,12 +1,18 @@
 package main;
 
 import entities.Entity;
-import entities.Soil.Soil;
+import lombok.Getter;
 
 public class Map {
     private Square[][] map;
+    @Getter
+    private int x_max;
+    @Getter
+    private int y_max;
 
     public Map(int x_max, int y_max) {
+        this.x_max = x_max;
+        this.y_max = y_max;
         this.map = new Square[x_max][y_max];
 
         for (int i = 0; i < x_max; i++) {
@@ -28,6 +34,16 @@ public class Map {
             return;
         }
         map[x][y].addEntity(entity);
+    }
+
+    public void updateAnimals() {
+        for (int i = 0; i < x_max; i++) {
+            for (int j = 0; j < y_max; j++) {
+                if (map[i][j].getAnimals() != null) {
+                    map[i][j].getAnimals().getFirst().moveAnimal(this, i, j);
+                }
+            }
+        }
     }
 
 }

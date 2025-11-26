@@ -1,14 +1,16 @@
 package entities.Air;
 
 import entities.Entity;
+import lombok.Getter;
 
+@Getter
 public abstract class Air extends Entity {
     protected double humidity;
     protected double temperature;
     protected double oxygenLevel;
 
-    public Air(String name, double mass, double humidity, double temperature, double oxygenLevel) {
-        super(name, mass);
+    public Air(String name, double mass, String type, double humidity, double temperature, double oxygenLevel) {
+        super(name, mass, type);
         this.humidity = humidity;
         this.temperature = temperature;
         this.oxygenLevel = oxygenLevel;
@@ -21,8 +23,9 @@ public abstract class Air extends Entity {
         double qualityScore = airQualityScore();
         double maxScore = getMaxScore();
         double toxicityAQ = 100 * (1 - qualityScore / maxScore);
+        double normalizeScore = Math.max(0, Math.min(100, toxicityAQ));
 
-        return Math.round(toxicityAQ * 100.0) / 100.0;
+        return Math.round(normalizeScore * 100.0) / 100.0;
     }
 
     public boolean isAirToxic() {
@@ -31,5 +34,16 @@ public abstract class Air extends Entity {
         double toxicityAQ = 100 * (1 - qualityScore / maxScore);
 
         return toxicityAQ > (0.8 * maxScore);
+    }
+
+    public String getAirQuality() {
+        double airQuality = airQualityScore();
+        if (airQuality >= 70) {
+            return "good";
+        } else if (airQuality >= 40) {
+            return "moderate";
+        } else {
+            return "poor";
+        }
     }
  }

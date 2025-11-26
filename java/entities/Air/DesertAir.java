@@ -1,11 +1,14 @@
 package entities.Air;
 
+import lombok.Getter;
+
+@Getter
 public class DesertAir extends Air {
     private static final double MAX_SCORE = 65;
     private double dustParticles;
 
-    public DesertAir(String name, double mass, double humidity, double temperature, double oxygenLevel, double dustParticles) {
-        super(name, mass, humidity, temperature, oxygenLevel);
+    public DesertAir(String name, double mass, String type, double humidity, double temperature, double oxygenLevel, double dustParticles) {
+        super(name, mass, type, humidity, temperature, oxygenLevel);
         this.dustParticles = dustParticles;
     }
 

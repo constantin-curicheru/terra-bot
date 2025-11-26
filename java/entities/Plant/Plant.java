@@ -1,13 +1,14 @@
 package entities.Plant;
 
 import entities.Entity;
+import lombok.Getter;
 
 public abstract class Plant extends Entity {
     private double growth_level;
     private Maturity maturity;
 
-    public Plant(String name, double mass) {
-        super(name, mass);
+    public Plant(String name, double mass, String type) {
+        super(name, mass, type);
         this.maturity = Maturity.YOUNG;
         this.growth_level = 0.0;
     }

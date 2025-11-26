@@ -1,11 +1,14 @@
 package entities.Air;
 
+import lombok.Getter;
+
+@Getter
 public class MountainAir extends Air {
     private static final double MAX_SCORE = 78;
     private double altitude;
 
-    public MountainAir(String name, double mass, double humidity, double temperature, double oxygenLevel, double altitude) {
-        super(name, mass, humidity, temperature, oxygenLevel);
+    public MountainAir(String name, double mass, String type, double humidity, double temperature, double oxygenLevel, double altitude) {
+        super(name, mass, type, humidity, temperature, oxygenLevel);
         this.altitude = altitude;
     }
 

@@ -1,11 +1,14 @@
 package entities.Air;
 
+import lombok.Getter;
+
+@Getter
 public class TemperateAir extends Air {
     private static final double MAX_SCORE = 84;
     private double pollenLevel;
 
-    public TemperateAir(String name, double mass, double humidity, double temperature, double oxygenLevel, double pollenLevel) {
-        super(name, mass, humidity, temperature, oxygenLevel);
+    public TemperateAir(String name, double mass, String type, double humidity, double temperature, double oxygenLevel, double pollenLevel) {
+        super(name, mass, type, humidity, temperature, oxygenLevel);
         this.pollenLevel = pollenLevel;
     }
 

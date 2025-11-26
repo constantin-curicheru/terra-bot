@@ -1,9 +1,11 @@
 package entities;
 
+import lombok.Getter;
+
 import static java.lang.Math.abs;
 
+@Getter
 public class Water extends Entity{
-    private String type;
     private double salinity;
     private double pH;
     private double purity;
@@ -12,14 +14,13 @@ public class Water extends Entity{
     private boolean isFrozen;
 
     public Water(String name, double mass, String type, double salinity, double pH, double purity, double turbidity, double contaminantIndex, boolean isFrozen) {
-        super(name, mass);
+        super(name, mass, type);
         this.salinity = salinity;
         this.pH = pH;
         this.purity = purity;
         this.turbidity = turbidity;
         this.contaminantIndex = contaminantIndex;
         this.isFrozen = isFrozen;
-        this.type = type;
     }
 
     public double water_quality() {
@@ -37,4 +38,14 @@ public class Water extends Entity{
                 + 0.2 * frozen_score) * 100;
     }
 
+    public String getWaterQuality() {
+        double quality = water_quality();
+        if (quality >= 70) {
+            return "good";
+        } else if (quality >= 40) {
+            return "moderate";
+        } else {
+            return "poor";
+        }
+    }
 }

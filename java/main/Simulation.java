@@ -1,6 +1,5 @@
 package main;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import entities.Air.*;
@@ -13,7 +12,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 @Getter
@@ -29,7 +27,8 @@ public class Simulation {
         return is_started;
     }
 
-    public void test(InputLoader input, ArrayNode result) {
+    // Reading JSON input and running commands
+    public void executeSimulations(InputLoader input, ArrayNode result) {
         ArrayList<SimulationInput> simulations = input.getSimulations();
         simulationInput = simulations.getFirst();
         ArrayList<CommandInput> commands = input.getCommands();
@@ -38,7 +37,7 @@ public class Simulation {
 
         //commands.sort(Comparator.comparingInt(CommandInput::getTimestamp));
         for (CommandInput command : commands) {
-            ObjectNode objectNode = commandRunner.run(command, this);
+            ObjectNode objectNode = commandRunner.run(command, this, robot);
             result.add(objectNode);
 
         }
@@ -52,6 +51,7 @@ public class Simulation {
         robot = new Robot();
         robot.setEnergyPoints(simulationInput.getEnergyPoints());
 
+        // Adding entities depending on their type
         List<AirInput> airInputs = simulationInput.getTerritorySectionParams().getAir();
         for (AirInput airInput : airInputs) {
             List<PairInput> sections = airInput.getSections();
@@ -111,10 +111,7 @@ public class Simulation {
         int y = robot.getY();
 
         Square currSquare = map.get_square(x, y);
-        System.out.println(currSquare.getSoil().toString());
     }
-
-
 
     public void endSimulation() {
         is_started = false;
@@ -137,11 +134,11 @@ public class Simulation {
         double salinity = soilInput.getSalinity();
 
         return switch (type) {
-            case "ForestSoil" -> new ForestSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, leafLitter);
-            case "SwampSoil" -> new SwampSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, waterLogging);
-            case "DesertSoil" -> new DesertSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, salinity);
-            case "GrasslandSoil" -> new GrasslandSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, rootDensity);
-            case "TundraSoil" -> new TundraSoil(name, mass, nitrogen, waterRetention, soilpH, organicMatter, permafrostDepth);
+            case "ForestSoil" -> new ForestSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, leafLitter);
+            case "SwampSoil" -> new SwampSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, waterLogging);
+            case "DesertSoil" -> new DesertSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, salinity);
+            case "GrasslandSoil" -> new GrasslandSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, rootDensity);
+            case "TundraSoil" -> new TundraSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, permafrostDepth);
             default -> null;
         };
     }
@@ -160,11 +157,11 @@ public class Simulation {
         double iceCrystalConcentration = airInput.getIceCrystalConcentration();
 
         return switch (type) {
-            case "DesertAir" -> new DesertAir(name, mass, humidity, temperature, oxygenLevel, dustParticles);
-            case "MountainAir" -> new MountainAir(name, mass, humidity, temperature, oxygenLevel, altitude);
-            case "PolarAir" -> new PolarAir(name, mass, humidity, temperature, oxygenLevel, iceCrystalConcentration);
-            case "TropicalAir" -> new TropicalAir(name, mass, humidity, temperature, oxygenLevel, co2Level);
-            case "TemperateAir" -> new TemperateAir(name, mass, humidity, temperature, oxygenLevel, pollenLevel);
+            case "DesertAir" -> new DesertAir(name, mass, type, humidity, temperature, oxygenLevel, dustParticles);
+            case "MountainAir" -> new MountainAir(name, mass, type, humidity, temperature, oxygenLevel, altitude);
+            case "PolarAir" -> new PolarAir(name, mass, type, humidity, temperature, oxygenLevel, iceCrystalConcentration);
+            case "TropicalAir" -> new TropicalAir(name, mass, type, humidity, temperature, oxygenLevel, co2Level);
+            case "TemperateAir" -> new TemperateAir(name, mass, type, humidity, temperature, oxygenLevel, pollenLevel);
             default -> null;
         };
     }
@@ -175,11 +172,11 @@ public class Simulation {
         double mass = animalInput.getMass();
 
         return switch (type) {
-            case "Carnivore" -> new Carnivores(name, mass);
-            case "Herbivore" -> new Herbivores(name, mass);
-            case "Omnivore" -> new Omnivores(name, mass);
-            case "Detritivore" -> new Detritivores(name, mass);
-            case "Parasite" -> new Parasites(name, mass);
+            case "Carnivores" -> new Carnivores(name, mass, type);
+            case "Herbivores" -> new Herbivores(name, mass, type);
+            case "Omnivores" -> new Omnivores(name, mass, type);
+            case "Detritivores" -> new Detritivores(name, mass, type);
+            case "Parasites" -> new Parasites(name, mass, type);
             default -> null;
         };
     }
@@ -190,11 +187,11 @@ public class Simulation {
         double mass = plantInput.getMass();
 
         return switch (type) {
-            case "Algae" -> new Algae(name, mass);
-            case "Ferns" -> new Ferns(name, mass);
-            case "FloweringPlants" -> new FloweringPlants(name, mass);
-            case "GymnospermsPlants" -> new GymnospermsPlants(name, mass);
-            case "Mosses" -> new Mosses(name, mass);
+            case "Algae" -> new Algae(name, mass, type);
+            case "Ferns" -> new Ferns(name, mass, type);
+            case "FloweringPlants" -> new FloweringPlants(name, mass, type);
+            case "GymnospermsPlants" -> new GymnospermsPlants(name, mass, type);
+            case "Mosses" -> new Mosses(name, mass, type);
             default -> null;
         };
     }

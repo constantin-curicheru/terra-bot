@@ -1,10 +1,13 @@
 package entities.Soil;
 
+import lombok.Getter;
+
+@Getter
 public class GrasslandSoil extends Soil {
     private double rootDensity;
 
-    public GrasslandSoil(String name, double mass, double nitrogen, double waterRetention, double soilpH, double organicMatter, double rootDensity) {
-        super(name, mass, nitrogen, waterRetention, soilpH, organicMatter);
+    public GrasslandSoil(String name, double mass, String type, double nitrogen, double waterRetention, double soilpH, double organicMatter, double rootDensity) {
+        super(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter);
         this.rootDensity = rootDensity;
     }
 
@@ -15,6 +18,8 @@ public class GrasslandSoil extends Soil {
 
     @Override
     public double soil_quality() {
-        return (nitrogen * 1.3) + (organicMatter * 1.5) + (rootDensity * 0.8);
+        double score = (nitrogen * 1.3) + (organicMatter * 1.5) + (rootDensity * 0.8);
+        double normalizeScore = Math.max(0, Math.min(100, score));
+        return Math.round(normalizeScore * 100) / 100.0;
     }
 }

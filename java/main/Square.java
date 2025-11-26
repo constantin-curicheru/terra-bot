@@ -26,18 +26,55 @@ public class Square {
         this.animals = new ArrayList<>();
     }
 
+    public int getScore() {
+        double sum = 0;
+        int count = 0;
+
+        double possibilityToGetStuckInSoil = this.getSoil().soil_block();
+        double possibilityToGetDamagedByAir = this.getAir().airToxicity();
+        count += 2;
+
+        double possibilityToBeAttackedByAnimal = 0;
+        if (!this.getAnimals().isEmpty()) {
+            possibilityToBeAttackedByAnimal = this.getAnimals().getFirst().animal_attack();
+            count++;
+        }
+
+        double possibilityToGetStuckInPlants = 0;
+        if (!this.getPlants().isEmpty()) {
+            possibilityToGetStuckInPlants = this.getPlants().getFirst().plant_blocking();
+            count++;
+        }
+        sum = possibilityToGetStuckInSoil + possibilityToGetDamagedByAir + possibilityToBeAttackedByAnimal + possibilityToGetStuckInPlants;
+
+        double mean = Math.abs(sum / count);
+        return (int) Math.round(mean);
+    }
+
     public void addEntity(Entity entity) {
         switch (entity) {
             case null -> {
                 return;
             }
-            case Air air1 -> this.air = air1;
-            case Soil soil1 -> this.soil = soil1;
-            case Water water1 -> this.water = water1;
+            case Air airEnt -> this.air = airEnt;
+            case Soil soilEnt -> this.soil = soilEnt;
+            case Water waterEnt -> this.water = waterEnt;
             case Plant plant -> this.plants.add(plant);
             case Animal animal -> this.animals.add(animal);
             default -> {
             }
         }
+    }
+
+    public boolean hasWater() {
+        return water != null;
+    }
+
+    public boolean hasAnimals() {
+        return !animals.isEmpty();
+    }
+
+    public boolean hasPlants() {
+        return !plants.isEmpty();
     }
 }
