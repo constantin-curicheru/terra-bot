@@ -1,11 +1,13 @@
 package entities.Air;
 
+import fileio.CommandInput;
 import lombok.Getter;
 
 @Getter
 public class MountainAir extends Air {
     private static final double MAX_SCORE = 78;
     private double altitude;
+    private double peopleHiking = 0;
 
     public MountainAir(String name, double mass, String type, double humidity, double temperature, double oxygenLevel, double altitude) {
         super(name, mass, type, humidity, temperature, oxygenLevel);
@@ -22,6 +24,24 @@ public class MountainAir extends Air {
         double oxygenFactor = oxygenLevel - (altitude / 1000 * 0.5);
         double score = (oxygenFactor * 2) + (humidity * 0.6);
         double normalizeScore = Math.max(0, Math.min(100, score));
-        return Math.round(normalizeScore * 100) / 100.0;
+        double finalScore = Math.round(normalizeScore * 100) / 100.0;
+
+        if (peopleHiking > 0) {
+            finalScore -= peopleHiking * 0.1;
+        }
+
+        return finalScore;
+    }
+
+    @Override
+    public void changeWeatherImpact(CommandInput commandInput) {
+        if (commandInput.getNumberOfHikers() != 0) {
+            peopleHiking = commandInput.getNumberOfHikers();
+        }
+    }
+
+    @Override
+    public void resetWeather() {
+        peopleHiking = 0;
     }
 }

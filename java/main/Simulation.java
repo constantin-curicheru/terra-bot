@@ -20,11 +20,27 @@ public class Simulation {
     private boolean is_started;
     private Map map;
     private Robot robot;
+    private int resumingTimestamp = 0;
+    private int weatherChangeTimestamp = 0;
+    private int currentTimestamp = 0;
     SimulationInput simulationInput;
 
 
     public boolean isSimulationStarted() {
         return is_started;
+    }
+
+    public void changeWeather(CommandInput commandInput, int timestamp) {
+        weatherChangeTimestamp = currentTimestamp + 2;
+        map.changeWeather(commandInput);
+    }
+
+    // Updating entities in the map
+    public void updateSimulation() {
+        //map.updateAnimals();
+        if (currentTimestamp >= weatherChangeTimestamp) {
+            map.resetWeather();
+        }
     }
 
     // Reading JSON input and running commands
@@ -101,16 +117,6 @@ public class Simulation {
                 map.add_entity(get_specific_animal(animalInput), x, y);
             }
         }
-    }
-
-    public void printEnvConditions() {
-        if (robot == null || map == null) {
-            return;
-        }
-        int x = robot.getX();
-        int y = robot.getY();
-
-        Square currSquare = map.get_square(x, y);
     }
 
     public void endSimulation() {

@@ -1,6 +1,7 @@
 package entities.Air;
 
 import entities.Entity;
+import fileio.CommandInput;
 import lombok.Getter;
 
 @Getter
@@ -18,6 +19,8 @@ public abstract class Air extends Entity {
 
     public abstract double getMaxScore();
     public abstract double airQualityScore();
+    public abstract void changeWeatherImpact(CommandInput commandInput);
+    public abstract void resetWeather();
 
     public double airToxicity() {
         double qualityScore = airQualityScore();

@@ -53,7 +53,7 @@ public class Robot {
         int y_max = map.getY_max();
         ArrayList<ComparingSquare> adjacentSquare = new ArrayList<ComparingSquare>();
 
-        // checking if adjacent squares are not out of bounds, and putting them in List
+        // checking if adjacent squares are not out of bounds and putting them in List
         if (y + 1 < y_max) {
             Square upSquare = map.get_square(x, y + 1);
             ComparingSquare upSquareComp = new ComparingSquare(0, 1, upSquare);

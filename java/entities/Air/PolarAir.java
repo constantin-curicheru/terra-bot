@@ -1,11 +1,13 @@
 package entities.Air;
 
+import fileio.CommandInput;
 import lombok.Getter;
 
 @Getter
 public class PolarAir extends Air {
     private static final double MAX_SCORE = 142;
     private double iceCrystalConcentration;
+    private double windSpeed = 0;
 
     public PolarAir(String name, double mass, String type, double humidity, double temperature, double oxygenLevel, double iceCrystalConcentration) {
         super(name, mass, type, humidity, temperature, oxygenLevel);
@@ -22,6 +24,24 @@ public class PolarAir extends Air {
         double score = (oxygenLevel * 2) + (100 - Math.abs(temperature))
                 - (iceCrystalConcentration * 0.05);
         double normalizeScore = Math.max(0, Math.min(100, score));
-        return Math.round(normalizeScore * 100) / 100.0;
+        double finalScore = Math.round(normalizeScore * 100) / 100.0;
+
+        if (windSpeed > 0) {
+            finalScore -= windSpeed * 0.2;
+        }
+
+        return finalScore;
+    }
+
+    @Override
+    public void changeWeatherImpact(CommandInput commandInput) {
+        if (commandInput.getWindSpeed() != 0 && !commandInput.isDesertStorm()) {
+            windSpeed = commandInput.getWindSpeed();
+        }
+    }
+
+    @Override
+    public void resetWeather() {
+        windSpeed = 0;
     }
 }

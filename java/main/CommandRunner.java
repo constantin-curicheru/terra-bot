@@ -18,7 +18,7 @@ public class CommandRunner {
     private final ObjectMapper objectMapper = new ObjectMapper();
     public ObjectNode run(CommandInput command, Simulation simulation, Robot robot) {
         ObjectNode result = objectMapper.createObjectNode();
-
+        simulation.setCurrentTimestamp(command.getTimestamp());
         // Putting command name to result
         result.put("command", command.getCommand());
 
@@ -37,6 +37,16 @@ public class CommandRunner {
             return result;
         }
 
+        //Checking if the battery is charging
+        if (command.getTimestamp() < simulation.getResumingTimestamp()) {
+            result.put("message", "ERROR: Robot still charging. Cannot perform action");
+            result.put("timestamp", command.getTimestamp());
+            return result;
+        }
+
+        // Updating simulation
+        simulation.updateSimulation();
+
         // Running command
         switch (command.getCommand()) {
             case "endSimulation":
@@ -54,6 +64,19 @@ public class CommandRunner {
             case "moveRobot":
                 String robotResponse = robot.moveRobot(simulation);
                 result.put("message", robotResponse);
+                break;
+            case "getEnergyStatus":
+                String energyStatus = "TerraBot has " + robot.getEnergyPoints() + " energy points left.";
+                result.put("message", energyStatus);
+                break;
+            case "rechargeBattery":
+                simulation.setResumingTimestamp(command.getTimestamp() + command.getTimeToCharge());
+                robot.setEnergyPoints(robot.getEnergyPoints() + command.getTimeToCharge());
+                result.put("message", "Robot battery is charging.");
+                break;
+            case "changeWeatherConditions":
+                simulation.changeWeather(command, command.getTimestamp());
+                result.put("message", "The weather has changed.");
                 break;
         }
 
@@ -160,7 +183,7 @@ public class CommandRunner {
         } else if (air instanceof TemperateAir) {
             airNode.put("pollenLevel", ((TemperateAir) air).getPollenLevel());
         } else if (air instanceof DesertAir) {
-            airNode.put("dustParticles", ((DesertAir) air).getDustParticles());
+            airNode.put("desertStorm", ((DesertAir) air).isStorm());
         } else if (air instanceof MountainAir) {
             airNode.put("altitude", ((MountainAir) air).getAltitude());
         }

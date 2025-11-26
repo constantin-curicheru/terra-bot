@@ -1,6 +1,8 @@
 package main;
 
+import entities.Air.Air;
 import entities.Entity;
+import fileio.CommandInput;
 import lombok.Getter;
 
 public class Map {
@@ -18,6 +20,22 @@ public class Map {
         for (int i = 0; i < x_max; i++) {
             for (int j = 0; j < y_max; j++) {
                 map[i][j] = new Square();
+            }
+        }
+    }
+
+    public void changeWeather(CommandInput commandInput) {
+        for (int i = 0; i < x_max; i++) {
+            for (int j = 0; j < y_max; j++) {
+                map[i][j].getAir().changeWeatherImpact(commandInput);
+            }
+        }
+    }
+
+    public void resetWeather() {
+        for (int i = 0; i < x_max; i++) {
+            for (int j = 0; j < y_max; j++) {
+                map[i][j].getAir().resetWeather();
             }
         }
     }
