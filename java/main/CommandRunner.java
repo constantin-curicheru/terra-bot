@@ -86,7 +86,12 @@ public class CommandRunner {
                 new ScanObject().runCommand(command, simulation, result);
                 break;
             case "learnFact":
-
+                new LearnFact().runCommand(command, simulation, result);
+                break;
+            case "printKnowledgeBase":
+                ArrayNode knowledgeBase = new printKnowledgeBase().runCommand(simulation);
+                result.set("output", knowledgeBase);
+                break;
         }
 
         // Putting timestamp to result

@@ -15,11 +15,11 @@ public class PrintEnvConditions {
     public ObjectNode runCommand(Simulation simulation, Robot robot) {
         int x = robot.getX();
         int y = robot.getY();
-        printSoil(simulation.getMap().get_square(x, y).getSoil());
-        printPlants(simulation.getMap().get_square(x, y).getPlant());
-        printAnimals(simulation.getMap().get_square(x, y).getAnimal());
-        printWater(simulation.getMap().get_square(x, y).getWater());
-        printAir(simulation.getMap().get_square(x, y).getAir());
+        printSoil(simulation.getSimMap().get_square(x, y).getSoil());
+        printPlants(simulation.getSimMap().get_square(x, y).getPlant());
+        printAnimals(simulation.getSimMap().get_square(x, y).getAnimal());
+        printWater(simulation.getSimMap().get_square(x, y).getWater());
+        printAir(simulation.getSimMap().get_square(x, y).getAir());
         return result;
     }
 

@@ -4,14 +4,14 @@ import entities.Entity;
 import fileio.CommandInput;
 import lombok.Getter;
 
-public class Map {
+public class SimMap {
     private Square[][] map;
     @Getter
     private int x_max;
     @Getter
     private int y_max;
 
-    public Map(int x_max, int y_max) {
+    public SimMap(int x_max, int y_max) {
         this.x_max = x_max;
         this.y_max = y_max;
         this.map = new Square[x_max][y_max];

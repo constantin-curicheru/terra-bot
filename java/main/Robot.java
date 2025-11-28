@@ -1,9 +1,10 @@
 package main;
 
+import entities.Entity;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
+import java.util.*;
 
 @Getter
 public class Robot {
@@ -11,14 +12,27 @@ public class Robot {
     private int energyPoints;
     private int x;
     private int y;
+    private final Map<String, Entity> inventory;
+    private final Map<String, List<String>> database;
 
     public Robot() {
         this.x = 0;
         this.y = 0;
+        this.inventory = new LinkedHashMap<>();
+        this.database = new LinkedHashMap<>();
     }
 
-    public void dischargeFromScan() {
-        this.energyPoints -= 7;
+    public void addEntityToInventory(Entity entity) {
+        this.inventory.putIfAbsent(entity.getName(), entity);
+    }
+
+    public void addFactToDatabase(String entityName, String fact) {
+        this.database.putIfAbsent(entityName, new ArrayList<>());
+        this.database.get(entityName).add(fact);
+    }
+
+    public void discharge(int energyPoints) {
+        this.energyPoints -= energyPoints;
     }
 
     public String moveRobot(Simulation simulation) {
@@ -52,29 +66,29 @@ public class Robot {
     }
 
     private ArrayList<ComparingSquare> getComparingSquares(Simulation simulation) {
-        Map map = simulation.getMap();
-        int x_max = map.getX_max();
-        int y_max = map.getY_max();
+        SimMap simMap = simulation.getSimMap();
+        int x_max = simMap.getX_max();
+        int y_max = simMap.getY_max();
         ArrayList<ComparingSquare> adjacentSquare = new ArrayList<ComparingSquare>();
 
         // checking if adjacent squares are not out of bounds and putting them in List
         if (y + 1 < y_max) {
-            Square upSquare = map.get_square(x, y + 1);
+            Square upSquare = simMap.get_square(x, y + 1);
             ComparingSquare upSquareComp = new ComparingSquare(0, 1, upSquare);
             adjacentSquare.add(upSquareComp);
         }
         if (x + 1 < x_max) {
-            Square rightSquare = map.get_square(x + 1, y);
+            Square rightSquare = simMap.get_square(x + 1, y);
             ComparingSquare rightSquareComp = new ComparingSquare(1, 0, rightSquare);
             adjacentSquare.add(rightSquareComp);
         }
         if (y - 1 >= 0) {
-            Square downSquare = map.get_square(x, y - 1);
+            Square downSquare = simMap.get_square(x, y - 1);
             ComparingSquare downSquareComp = new ComparingSquare(0, -1, downSquare);
             adjacentSquare.add(downSquareComp);
         }
         if (x - 1 >= 0) {
-            Square leftSquare = map.get_square(x - 1, y);
+            Square leftSquare = simMap.get_square(x - 1, y);
             ComparingSquare leftSquareComp = new ComparingSquare(-1, 0, leftSquare);
             adjacentSquare.add(leftSquareComp);
         }

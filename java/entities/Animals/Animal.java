@@ -3,7 +3,7 @@ package entities.Animals;
 import entities.Entity;
 import lombok.Getter;
 import lombok.Setter;
-import main.Map;
+import main.SimMap;
 import main.Square;
 
 import java.util.ArrayList;
@@ -29,10 +29,10 @@ public abstract class Animal extends Entity {
     }
     //public abstract void feed();
 
-    public void moveAnimal(Map map, int x, int y) {
-        Square currSquare = map.get_square(x, y);
+    public void moveAnimal(SimMap simMap, int x, int y) {
+        Square currSquare = simMap.get_square(x, y);
 
-        Square nextSquare = getNextSquare(map, x, y);
+        Square nextSquare = getNextSquare(simMap, x, y);
 
         // changing animal position
         nextSquare.setAnimal(this);
@@ -40,9 +40,9 @@ public abstract class Animal extends Entity {
         currSquare.setAnimal(null);
     }
 
-    private Square getNextSquare(Map map, int x, int y) {
+    private Square getNextSquare(SimMap simMap, int x, int y) {
         Square nextSquare = null;
-        ArrayList<Square> adjacentSquares = getAdjacentSquares(map, x, y);
+        ArrayList<Square> adjacentSquares = getAdjacentSquares(simMap, x, y);
 
         // Searching for squares with plant and water
         double bestQuality = 0;
@@ -85,13 +85,13 @@ public abstract class Animal extends Entity {
 
     }
 
-    private ArrayList<Square> getAdjacentSquares(Map map, int x, int y) {
+    private ArrayList<Square> getAdjacentSquares(SimMap simMap, int x, int y) {
         int[] dirX = {0, 1, 0, -1};
         int[] dirY = {1, 0, -1, 0};
         ArrayList<Square> adjacentSquares = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            if (map.get_square(x + dirX[i], y + dirY[i]) != null) {
-                adjacentSquares.add(map.get_square(x + dirX[i], y + dirY[i]));
+            if (simMap.get_square(x + dirX[i], y + dirY[i]) != null) {
+                adjacentSquares.add(simMap.get_square(x + dirX[i], y + dirY[i]));
             }
         }
         return adjacentSquares;

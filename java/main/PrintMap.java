@@ -7,12 +7,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public class PrintMap {
     private final ObjectMapper objectMapper = new ObjectMapper();
     public ArrayNode runCommand(Simulation simulation) {
-        Map map = simulation.getMap();
+        SimMap simMap = simulation.getSimMap();
         ArrayNode result = objectMapper.createArrayNode();
-        for (int j = 0; j < map.getY_max(); j++) {
-            for (int i = 0; i < map.getX_max(); i++) {
+        for (int j = 0; j < simMap.getY_max(); j++) {
+            for (int i = 0; i < simMap.getX_max(); i++) {
                 ObjectNode squareNode = objectMapper.createObjectNode();
-                Square square = map.get_square(i, j);
+                Square square = simMap.get_square(i, j);
                 squareNode.putArray("section").add(i).add(j);
                 squareNode.put("totalNrOfObjects", getNrObjects(square));
                 squareNode.put("airQuality", square.getAir().getAirQuality());

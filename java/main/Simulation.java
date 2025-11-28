@@ -18,7 +18,7 @@ import java.util.List;
 @Setter
 public class Simulation {
     private boolean is_started;
-    private Map map;
+    private SimMap simMap;
     private Robot robot;
     private int resumingTimestamp = 0;
     private int weatherChangeTimestamp = 0;
@@ -33,19 +33,19 @@ public class Simulation {
 
     public void changeWeather(CommandInput commandInput) {
         weatherChangeTimestamp = currentTimestamp + 2;
-        map.changeWeather(commandInput);
+        simMap.changeWeather(commandInput);
         isWeatherChanged = true;
     }
 
     // Updating entities in the map
     public void updateSimulation() {
         if (isWeatherChanged && currentTimestamp >= weatherChangeTimestamp) {
-            map.resetWeather();
+            simMap.resetWeather();
         }
         if (currentTimestamp % 2 == 0) {
-            map.updateAnimals();
+            simMap.updateAnimals();
         }
-        map.updateInteractions(currentTimestamp);
+        simMap.updateInteractions(currentTimestamp);
     }
 
     // Reading JSON input and running commands
@@ -64,7 +64,7 @@ public class Simulation {
     public void startSimulation() {
         is_started = true;
         String[] dimensions = simulationInput.getTerritoryDim().split("x");
-        map = new Map(Integer.parseInt(dimensions[0]), Integer.parseInt(dimensions[1]));
+        simMap = new SimMap(Integer.parseInt(dimensions[0]), Integer.parseInt(dimensions[1]));
         robot = new Robot();
         robot.setEnergyPoints(simulationInput.getEnergyPoints());
 
@@ -75,7 +75,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(getSpecificAir(airInput), x, y);
+                simMap.add_entity(getSpecificAir(airInput), x, y);
             }
         }
 
@@ -85,7 +85,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(getSpecificSoil(soilInput), x, y);
+                simMap.add_entity(getSpecificSoil(soilInput), x, y);
             }
         }
 
@@ -95,7 +95,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(getWater(waterInput), x, y);
+                simMap.add_entity(getWater(waterInput), x, y);
             }
         }
 
@@ -105,7 +105,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(getSpecificPlant(plantInput), x, y);
+                simMap.add_entity(getSpecificPlant(plantInput), x, y);
             }
         }
 
@@ -115,14 +115,14 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(getSpecificAnimal(animalInput), x, y);
+                simMap.add_entity(getSpecificAnimal(animalInput), x, y);
             }
         }
     }
 
     public void endSimulation() {
         is_started = false;
-        map = null;
+        simMap = null;
         robot = null;
     }
 
