@@ -21,4 +21,15 @@ public abstract class Entity {
     public void scan() {
         this.isScanned = true;
     }
+
+    public void decMass(double mass) {
+        this.mass -= mass;
+        if (this.mass <= 0) {
+            this.mass = 0;
+        }
+    }
+
+    public void incMass(double mass) {
+        this.mass += mass;
+    }
 }

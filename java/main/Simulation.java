@@ -1,7 +1,5 @@
 package main;
 
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import entities.Air.*;
 import entities.Animals.*;
 import entities.Plant.*;
@@ -11,7 +9,6 @@ import fileio.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -26,6 +23,9 @@ public class Simulation {
     private int currentTimestamp = 1;
     SimulationInput simulationInput;
 
+    public Simulation(SimulationInput simulationInput) {
+        this.simulationInput = simulationInput;
+    }
 
     public boolean isSimulationStarted() {
         return is_started;
@@ -33,32 +33,22 @@ public class Simulation {
 
     public void changeWeather(CommandInput commandInput) {
         weatherChangeTimestamp = currentTimestamp + 2;
-        simMap.changeWeather(commandInput);
-        isWeatherChanged = true;
+        boolean weatherChanged = simMap.changeWeather(commandInput);
+        if (weatherChanged) {
+            isWeatherChanged = true;
+        }
     }
 
     // Updating entities in the map
-    public void updateSimulation() {
+    public void updateSimulation(CommandInput commandInput) {
         if (isWeatherChanged && currentTimestamp >= weatherChangeTimestamp) {
             simMap.resetWeather();
         }
         if (currentTimestamp % 2 == 0) {
-            simMap.updateAnimals();
+            simMap.updateAnimals(currentTimestamp);
         }
         simMap.updateInteractions(currentTimestamp);
-    }
-
-    // Reading JSON input and running commands
-    public void executeSimulations(InputLoader input, ArrayNode result) {
-        ArrayList<SimulationInput> simulations = input.getSimulations();
-        simulationInput = simulations.getFirst();
-        ArrayList<CommandInput> commands = input.getCommands();
-        CommandRunner commandRunner = new CommandRunner();
-
-        for (CommandInput command : commands) {
-            ObjectNode objectNode = commandRunner.run(command, this, robot);
-            result.add(objectNode);
-        }
+        new DebugLogger().logMapToFile(this, commandInput);
     }
 
     public void startSimulation() {
@@ -118,12 +108,6 @@ public class Simulation {
                 simMap.add_entity(getSpecificAnimal(animalInput), x, y);
             }
         }
-    }
-
-    public void endSimulation() {
-        is_started = false;
-        simMap = null;
-        robot = null;
     }
 
     private Soil getSpecificSoil(SoilInput soilInput) {

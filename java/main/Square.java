@@ -29,20 +29,26 @@ public class Square {
         // Soil → Plant
         if (plant != null && plant.isScanned()) {
                 plant.grow();
+                if (plant.isDead()) {
+                    plant = null;
+                }
         }
         // Water → Plant & Air & Soil
-        if (water != null &&water.isScanned()) {
+        if (water != null && water.isScanned()) {
             int timestampDiff = currentTimestamp - water.getScannedTimestamp();
             if (plant != null && plant.isScanned() && timestampDiff > 0) {
                 plant.grow();
+                if (plant.isDead()) {
+                    plant = null;
+                }
             }
             // Every 2 iterations
             if (timestampDiff > 0 && timestampDiff % 2 == 0) {
                 if (soil != null) {
-                    soil.incWaterRetention();
+                    soil.incWaterRetention(0.1);
                 }
                 if (air != null) {
-                    air.incHumidity();
+                    air.incHumidity(0.1);
                 }
             }
         }
@@ -58,11 +64,12 @@ public class Square {
         // Animal → Soil & Water & Plant
         if (animal != null && animal.isScanned()) {
             if (soil != null && (animal.getState() == State.WELL_FED)) {
-
+                if (currentTimestamp - animal.getAteTimestamp() > 0) {
+                    soil.incOrganicMatter(animal.getFecalOrganicMass());
+                }
             }
             if (water != null) {
                 // TODO
-                animal.incMass(0);
             }
             if (plant != null) {
                 // TODO

@@ -23,12 +23,14 @@ public class SimMap {
         }
     }
 
-    public void changeWeather(CommandInput commandInput) {
+    public boolean changeWeather(CommandInput commandInput) {
+        boolean weatherChanged = false;
         for (int i = 0; i < x_max; i++) {
             for (int j = 0; j < y_max; j++) {
-                map[i][j].getAir().changeWeatherImpact(commandInput);
+                weatherChanged |= map[i][j].getAir().changeWeatherImpact(commandInput);
             }
         }
+        return weatherChanged;
     }
 
     public void resetWeather() {
@@ -61,11 +63,11 @@ public class SimMap {
         }
     }
 
-    public void updateAnimals() {
+    public void updateAnimals(int currentTimestamp) {
         for (int i = 0; i < x_max; i++) {
             for (int j = 0; j < y_max; j++) {
                 if (map[i][j].getAnimal() != null && map[i][j].getAnimal().isScanned()) {
-                    map[i][j].getAnimal().moveAnimal(this, i, j);
+                    map[i][j].getAnimal().moveAnimal(this, i, j, currentTimestamp);
                 }
             }
         }

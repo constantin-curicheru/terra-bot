@@ -34,10 +34,12 @@ public class PolarAir extends Air {
     }
 
     @Override
-    public void changeWeatherImpact(CommandInput commandInput) {
+    public boolean changeWeatherImpact(CommandInput commandInput) {
         if (commandInput.getWindSpeed() != 0 && !commandInput.isDesertStorm()) {
             windSpeed = commandInput.getWindSpeed();
+            return true;
         }
+        return false;
     }
 
     @Override

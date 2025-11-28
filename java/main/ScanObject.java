@@ -16,7 +16,7 @@ public class ScanObject {
         String sound = commandInput.getSound();
 
         if (robot.getEnergyPoints() < 7) {
-            result.put("message", "ERROR: Not enough battery left. Cannot perform action");
+            result.put("message", "ERROR: Not enough energy to perform action");
             return;
         }
 

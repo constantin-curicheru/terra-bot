@@ -34,10 +34,12 @@ public class MountainAir extends Air {
     }
 
     @Override
-    public void changeWeatherImpact(CommandInput commandInput) {
+    public boolean changeWeatherImpact(CommandInput commandInput) {
         if (commandInput.getNumberOfHikers() != 0) {
             peopleHiking = commandInput.getNumberOfHikers();
+            return true;
         }
+        return false;
     }
 
     @Override

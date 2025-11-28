@@ -9,11 +9,14 @@ public abstract class Plant extends Entity {
     @Setter
     private double growth_level;
     private Maturity maturity;
+    @Getter
+    private boolean isDead;
 
     public Plant(String name, double mass, String type) {
         super(name, mass, type);
         this.maturity = Maturity.YOUNG;
         this.growth_level = 0.0;
+        this.isDead = false;
     }
 
     public void grow() {
@@ -33,9 +36,7 @@ public abstract class Plant extends Entity {
                     break;
                 case OLD:
                     this.maturity = Maturity.DEAD;
-                    break;
-                case DEAD:
-                    // TODO: remove plant from world
+                    this.isDead = true;
                     break;
             }
         }

@@ -23,8 +23,12 @@ public abstract class Soil extends Entity {
         return Math.round(normalizeScore * 100.0) / 100.0;
     }
 
-    public void incWaterRetention() {
-        this.waterRetention += 0.1;
+    public void incWaterRetention(double waterRetention) {
+        this.waterRetention += waterRetention;
+    }
+
+    public void incOrganicMatter(double organicMatter) {
+        this.organicMatter += organicMatter;
     }
 
     public abstract double soilBlock();

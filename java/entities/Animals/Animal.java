@@ -3,23 +3,23 @@ package entities.Animals;
 import entities.Entity;
 import lombok.Getter;
 import lombok.Setter;
+import main.FeedingAnimals;
 import main.SimMap;
 import main.Square;
 
 import java.util.ArrayList;
-
+@Getter
+@Setter
 public abstract class Animal extends Entity {
-    @Setter
-    @Getter
     private State state;
+    private double fecalOrganicMass;
+    private int ateTimestamp;
 
     public Animal(String name, double mass, String type, State state) {
         super(name, mass, type);
         this.state = state;
-    }
-
-    public void incMass(double mass) {
-        this.mass += mass;
+        this.fecalOrganicMass = 0;
+        this.ateTimestamp = 0;
     }
 
     public abstract double animal_possibility_to_attack();
@@ -29,15 +29,20 @@ public abstract class Animal extends Entity {
     }
     //public abstract void feed();
 
-    public void moveAnimal(SimMap simMap, int x, int y) {
-        Square currSquare = simMap.get_square(x, y);
+    public void moveAnimal(SimMap simMap, int x, int y, int currentTimestamp) {
+        if (this.ateTimestamp == currentTimestamp) {
+            return;
+        }
 
+        Square currSquare = simMap.get_square(x, y);
         Square nextSquare = getNextSquare(simMap, x, y);
 
-        // changing animal position
+        new FeedingAnimals(currentTimestamp, currSquare, nextSquare).feedAnimal();
+
         nextSquare.setAnimal(this);
-        // TODO eat old animal
         currSquare.setAnimal(null);
+        this.ateTimestamp = currentTimestamp;
+
     }
 
     private Square getNextSquare(SimMap simMap, int x, int y) {

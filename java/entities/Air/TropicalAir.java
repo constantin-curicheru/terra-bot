@@ -14,6 +14,10 @@ public class TropicalAir extends Air {
         this.co2Level = co2Level;
     }
 
+    public double getCo2Level() {
+        return Math.round(co2Level * 100.0) / 100.0;
+    }
+
     @Override
     public double getMaxScore() {
         return MAX_SCORE;
@@ -33,10 +37,12 @@ public class TropicalAir extends Air {
     }
 
     @Override
-    public void changeWeatherImpact(CommandInput commandInput) {
+    public boolean changeWeatherImpact(CommandInput commandInput) {
         if (commandInput.getRainfall() != 0) {
             rainfall = commandInput.getRainfall();
+            return true;
         }
+        return false;
     }
 
     @Override

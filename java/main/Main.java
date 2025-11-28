@@ -47,8 +47,8 @@ public final class Main {
          *
          */
 
-        Simulation simulation = new Simulation();
-        simulation.executeSimulations(inputLoader, output);
+        SimulationStarter simulationStarter = new SimulationStarter();
+        simulationStarter.executeSimulations(inputLoader, output);
 
         File outputFile = new File(outputPath);
         outputFile.getParentFile().mkdirs();

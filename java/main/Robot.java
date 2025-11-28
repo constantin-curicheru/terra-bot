@@ -12,7 +12,7 @@ public class Robot {
     private int energyPoints;
     private int x;
     private int y;
-    private final Map<String, Entity> inventory;
+    private final Map<String, List<Entity>> inventory;
     private final Map<String, List<String>> database;
 
     public Robot() {
@@ -23,7 +23,8 @@ public class Robot {
     }
 
     public void addEntityToInventory(Entity entity) {
-        this.inventory.putIfAbsent(entity.getName(), entity);
+        this.inventory.putIfAbsent(entity.getName(), new ArrayList<>());
+        this.inventory.get(entity.getName()).add(entity);
     }
 
     public void addFactToDatabase(String entityName, String fact) {

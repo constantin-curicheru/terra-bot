@@ -14,7 +14,7 @@ public class LearnFact {
         }
 
         String target = commandInput.getComponents();
-        if (!robot.getInventory().containsKey(target)) {
+        if (!robot.getInventory().containsKey(target) || robot.getInventory().get(target).isEmpty()) {
             result.put("message", "ERROR: Subject not yet saved. Cannot perform action");
             return;
         }

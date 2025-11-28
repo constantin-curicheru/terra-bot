@@ -35,10 +35,12 @@ public class TemperateAir extends Air {
     }
 
     @Override
-    public void changeWeatherImpact(CommandInput commandInput) {
+    public boolean changeWeatherImpact(CommandInput commandInput) {
         if (Objects.equals(commandInput.getSeason(), "Spring")) {
             isSpring = true;
+            return true;
         }
+        return false;
     }
 
     @Override

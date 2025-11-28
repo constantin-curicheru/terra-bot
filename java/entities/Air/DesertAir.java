@@ -32,10 +32,12 @@ public class DesertAir extends Air {
     }
 
     @Override
-    public void changeWeatherImpact(CommandInput commandInput) {
+    public boolean changeWeatherImpact(CommandInput commandInput) {
         if (commandInput.isDesertStorm()) {
             isStorm = true;
+            return true;
         }
+        return false;
     }
 
     @Override
