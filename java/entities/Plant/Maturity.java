@@ -6,9 +6,9 @@ public enum Maturity {
     OLD(0.4),
     DEAD(0.0);
 
-    public final double oxigen_from_maturity;
+    public final double oxygenFromMaturity;
 
     private Maturity(double maturity) {
-        this.oxigen_from_maturity = maturity;
+        this.oxygenFromMaturity = maturity;
     }
 }

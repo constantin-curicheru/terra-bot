@@ -12,12 +12,12 @@ public class TundraSoil extends Soil {
     }
 
     @Override
-    public double soil_block() {
+    public double soilBlock() {
         return (50 - permafrostDepth) / 50 * 100;
     }
 
     @Override
-    public double soil_quality() {
+    public double soilQuality() {
         double score = (nitrogen * 0.7) + (organicMatter * 0.5) - (permafrostDepth * 1.5);
         double normalizeScore = Math.max(0, Math.min(100, score));
         return Math.round(normalizeScore * 100) / 100.0;

@@ -17,6 +17,10 @@ public class Robot {
         this.y = 0;
     }
 
+    public void dischargeFromScan() {
+        this.energyPoints -= 7;
+    }
+
     public String moveRobot(Simulation simulation) {
         if (!simulation.isSimulationStarted()) {
             return "ERROR: Simulation not started. Cannot perform action";

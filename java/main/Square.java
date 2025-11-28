@@ -2,6 +2,7 @@ package main;
 
 import entities.Air.Air;
 import entities.Animals.Animal;
+import entities.Animals.State;
 import entities.Entity;
 import entities.Plant.Plant;
 import entities.Soil.Soil;
@@ -9,40 +10,84 @@ import entities.Water;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Getter
 @Setter
 public class Square {
     private Air air;
     private Soil soil;
     private Water water;
-    private List<Plant> plants;
-    private List<Animal> animals;
+    private Plant plant;
+    private Animal animal;
 
-    public Square() {
-        this.plants = new ArrayList<>();
-        this.animals = new ArrayList<>();
+    public void solveInteractions(int currentTimestamp) {
+        // Air → Animal
+        if (air.isAirToxic()) {
+            if (animal != null && animal.isScanned()) {
+                animal.setState(State.SICK);
+            }
+        }
+        // Soil → Plant
+        if (plant != null && plant.isScanned()) {
+                plant.grow();
+        }
+        // Water → Plant & Air & Soil
+        if (water != null &&water.isScanned()) {
+            int timestampDiff = currentTimestamp - water.getScannedTimestamp();
+            if (plant != null && plant.isScanned() && timestampDiff > 0) {
+                plant.grow();
+            }
+            // Every 2 iterations
+            if (timestampDiff > 0 && timestampDiff % 2 == 0) {
+                if (soil != null) {
+                    soil.incWaterRetention();
+                }
+                if (air != null) {
+                    air.incHumidity();
+                }
+            }
+        }
+        // Plant → Air
+        if (plant != null && plant.isScanned()) {
+            if (air != null) {
+                int timestampDiff = currentTimestamp - plant.getScannedTimestamp();
+                if (timestampDiff > 0) {
+                    air.incOxygenLevel(plant.calculateTotalOxygen());
+                }
+            }
+        }
+        // Animal → Soil & Water & Plant
+        if (animal != null && animal.isScanned()) {
+            if (soil != null && (animal.getState() == State.WELL_FED)) {
+
+            }
+            if (water != null) {
+                // TODO
+                animal.incMass(0);
+            }
+            if (plant != null) {
+                // TODO
+            }
+        }
+
     }
 
     public int getScore() {
         double sum = 0;
         int count = 0;
 
-        double possibilityToGetStuckInSoil = this.getSoil().soil_block();
+        double possibilityToGetStuckInSoil = this.getSoil().soilBlock();
         double possibilityToGetDamagedByAir = this.getAir().airToxicity();
         count += 2;
 
         double possibilityToBeAttackedByAnimal = 0;
-        if (!this.getAnimals().isEmpty()) {
-            possibilityToBeAttackedByAnimal = this.getAnimals().getFirst().animal_attack();
+        if (this.hasAnimal()) {
+            possibilityToBeAttackedByAnimal = this.animal.animal_attack();
             count++;
         }
 
         double possibilityToGetStuckInPlants = 0;
-        if (!this.getPlants().isEmpty()) {
-            possibilityToGetStuckInPlants = this.getPlants().getFirst().plant_blocking();
+        if (this.hasPlant()) {
+            possibilityToGetStuckInPlants = this.plant.plantBlocking();
             count++;
         }
         sum = possibilityToGetStuckInSoil + possibilityToGetDamagedByAir + possibilityToBeAttackedByAnimal + possibilityToGetStuckInPlants;
@@ -59,8 +104,8 @@ public class Square {
             case Air airEnt -> this.air = airEnt;
             case Soil soilEnt -> this.soil = soilEnt;
             case Water waterEnt -> this.water = waterEnt;
-            case Plant plant -> this.plants.add(plant);
-            case Animal animal -> this.animals.add(animal);
+            case Plant plantEnt -> this.plant = plantEnt;
+            case Animal animalEnt -> this.animal = animalEnt;
             default -> {
             }
         }
@@ -70,11 +115,11 @@ public class Square {
         return water != null;
     }
 
-    public boolean hasAnimals() {
-        return !animals.isEmpty();
+    public boolean hasAnimal() {
+        return animal != null;
     }
 
-    public boolean hasPlants() {
-        return !plants.isEmpty();
+    public boolean hasPlant() {
+        return plant != null;
     }
 }

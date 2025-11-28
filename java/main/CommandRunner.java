@@ -11,7 +11,7 @@ public class CommandRunner {
     private final ObjectMapper objectMapper = new ObjectMapper();
     public ObjectNode run(CommandInput command, Simulation simulation, Robot robot) {
         ObjectNode result = objectMapper.createObjectNode();
-        simulation.setCurrentTimestamp(command.getTimestamp());
+
         // Putting command name to result
         result.put("command", command.getCommand());
 
@@ -20,6 +20,7 @@ public class CommandRunner {
             simulation.startSimulation();
             result.put("message", "Simulation has started.");
             result.put("timestamp", command.getTimestamp());
+            simulation.setCurrentTimestamp(command.getTimestamp());
             return result;
         }
 
@@ -30,15 +31,25 @@ public class CommandRunner {
             return result;
         }
 
+        // Checking if there is a difference between timestamps
+        int currentTimestamp = simulation.getCurrentTimestamp();
+        int commandTimestamp = command.getTimestamp();
+        if (commandTimestamp - currentTimestamp > 1) {
+            for (int i = currentTimestamp; i < commandTimestamp; i++) {
+                simulation.setCurrentTimestamp(i);
+                simulation.updateSimulation();
+            }
+        } else {
+            simulation.setCurrentTimestamp(commandTimestamp);
+            simulation.updateSimulation();
+        }
+
         //Checking if the battery is charging
         if (command.getTimestamp() < simulation.getResumingTimestamp()) {
             result.put("message", "ERROR: Robot still charging. Cannot perform action");
             result.put("timestamp", command.getTimestamp());
             return result;
         }
-
-        // Updating simulation
-        simulation.updateSimulation();
 
         // Running command
         switch (command.getCommand()) {
@@ -68,9 +79,14 @@ public class CommandRunner {
                 result.put("message", "Robot battery is charging.");
                 break;
             case "changeWeatherConditions":
-                simulation.changeWeather(command, command.getTimestamp());
+                simulation.changeWeather(command);
                 result.put("message", "The weather has changed.");
                 break;
+            case "scanObject":
+                new ScanObject().runCommand(command, simulation, result);
+                break;
+            case "learnFact":
+
         }
 
         // Putting timestamp to result

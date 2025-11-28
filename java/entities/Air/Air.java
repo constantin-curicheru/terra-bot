@@ -17,6 +17,24 @@ public abstract class Air extends Entity {
         this.oxygenLevel = oxygenLevel;
     }
 
+    public double getOxygenLevel() {
+        double normalizeScore = Math.max(0, Math.min(100, oxygenLevel));
+        return Math.round(normalizeScore * 100.0) / 100.0;
+    }
+
+    public double getHumidity() {
+        double normalizeScore = Math.max(0, Math.min(100, humidity));
+        return Math.round(normalizeScore * 100.0) / 100.0;
+    }
+
+    public void incHumidity() {
+        this.humidity += 0.1;
+    }
+
+    public void incOxygenLevel(double oxygen) {
+        this.oxygenLevel += oxygen;
+    }
+
     public abstract double getMaxScore();
     public abstract double airQualityScore();
     public abstract void changeWeatherImpact(CommandInput commandInput);

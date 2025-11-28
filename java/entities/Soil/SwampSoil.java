@@ -12,12 +12,12 @@ public class SwampSoil extends Soil {
     }
 
     @Override
-    public double soil_block() {
+    public double soilBlock() {
         return waterLogging * 10;
     }
 
     @Override
-    public double soil_quality() {
+    public double soilQuality() {
         double score = (nitrogen * 1.1) + (organicMatter * 2.2) - (waterLogging * 5);
         double normalizeScore = Math.max(0, Math.min(100, score));
         return Math.round(normalizeScore * 100) / 100.0;

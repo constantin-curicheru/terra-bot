@@ -12,12 +12,12 @@ public class GrasslandSoil extends Soil {
     }
 
     @Override
-    public double soil_block() {
+    public double soilBlock() {
         return ((50 - rootDensity) + waterRetention * 0.5) / 75 * 100;
     }
 
     @Override
-    public double soil_quality() {
+    public double soilQuality() {
         double score = (nitrogen * 1.3) + (organicMatter * 1.5) + (rootDensity * 0.8);
         double normalizeScore = Math.max(0, Math.min(100, score));
         return Math.round(normalizeScore * 100) / 100.0;

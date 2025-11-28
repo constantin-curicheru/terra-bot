@@ -8,51 +8,46 @@ import entities.Plant.Plant;
 import entities.Soil.*;
 import entities.Water;
 
-import java.util.List;
-
 public class PrintEnvConditions {
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectNode result = objectMapper.createObjectNode();
+
     public ObjectNode runCommand(Simulation simulation, Robot robot) {
-        ObjectNode result = objectMapper.createObjectNode();
         int x = robot.getX();
         int y = robot.getY();
-        printSoil(result, simulation.getMap().get_square(x, y).getSoil());
-        printPlants(result, simulation.getMap().get_square(x, y).getPlants());
-        printAnimals(result, simulation.getMap().get_square(x, y).getAnimals());
-        printWater(result, simulation.getMap().get_square(x, y).getWater());
-        printAir(result, simulation.getMap().get_square(x, y).getAir());
+        printSoil(simulation.getMap().get_square(x, y).getSoil());
+        printPlants(simulation.getMap().get_square(x, y).getPlant());
+        printAnimals(simulation.getMap().get_square(x, y).getAnimal());
+        printWater(simulation.getMap().get_square(x, y).getWater());
+        printAir(simulation.getMap().get_square(x, y).getAir());
         return result;
     }
 
-    private void printPlants(ObjectNode result, List<Plant> plants) {
-        if (plants == null || plants.isEmpty()) {
+    private void printPlants(Plant plant) {
+        if (plant == null) {
             return;
         }
 
-        for (Plant plant : plants) {
-            ObjectNode plantNode = objectMapper.createObjectNode();
-            plantNode.put("type", plant.getType());
-            plantNode.put("name", plant.getName());
-            plantNode.put("mass", plant.getMass());
-            result.set("plants", plantNode);
-        }
+        ObjectNode plantNode = objectMapper.createObjectNode();
+        plantNode.put("type", plant.getType());
+        plantNode.put("name", plant.getName());
+        plantNode.put("mass", plant.getMass());
+        result.set("plants", plantNode);
     }
 
-    private void printAnimals(ObjectNode result, List<Animal> animals) {
-        if (animals == null || animals.isEmpty()) {
+    private void printAnimals(Animal animal) {
+        if (animal == null) {
             return;
         }
 
-        for (Animal animal : animals) {
-            ObjectNode animalNode = objectMapper.createObjectNode();
-            animalNode.put("type", animal.getType());
-            animalNode.put("name", animal.getName());
-            animalNode.put("mass", animal.getMass());
-            result.set("animals", animalNode);
-        }
+        ObjectNode animalNode = objectMapper.createObjectNode();
+        animalNode.put("type", animal.getType());
+        animalNode.put("name", animal.getName());
+        animalNode.put("mass", animal.getMass());
+        result.set("animals", animalNode);
     }
 
-    private void printWater(ObjectNode result, Water water) {
+    private void printWater(Water water) {
         if (water == null) {
             return;
         }
@@ -64,7 +59,7 @@ public class PrintEnvConditions {
         result.set("water", waterNode);
     }
 
-    private void printAir(ObjectNode result, Air air) {
+    private void printAir(Air air) {
         if (air == null) {
             return;
         }
@@ -91,7 +86,7 @@ public class PrintEnvConditions {
         result.set("air", airNode);
     }
 
-    private void printSoil(ObjectNode result, Soil soil) {
+    private void printSoil(Soil soil) {
         if (soil == null) {
             return;
         }
@@ -103,7 +98,7 @@ public class PrintEnvConditions {
         soilNode.put("waterRetention", soil.getWaterRetention());
         soilNode.put("soilpH", soil.getSoilpH());
         soilNode.put("organicMatter", soil.getOrganicMatter());
-        soilNode.put("soilQuality", soil.soil_quality());
+        soilNode.put("soilQuality", soil.soilQuality());
         if (soil instanceof ForestSoil) {
             soilNode.put("leafLitter", ((ForestSoil) soil).getLeafLitter());
         } else if (soil instanceof SwampSoil) {

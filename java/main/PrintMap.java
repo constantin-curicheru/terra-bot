@@ -26,8 +26,8 @@ public class PrintMap {
     private int getNrObjects (Square square) {
         int nrOfObjects = 0;
         if (square.getWater() != null) nrOfObjects++;
-        if (square.getPlants() != null) nrOfObjects += square.getPlants().size();
-        if (square.getAnimals() != null) nrOfObjects += square.getAnimals().size();
+        if (square.getPlant() != null) nrOfObjects++;
+        if (square.getAnimal() != null) nrOfObjects++;
         return nrOfObjects;
     }
 }

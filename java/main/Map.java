@@ -1,6 +1,5 @@
 package main;
 
-import entities.Air.Air;
 import entities.Entity;
 import fileio.CommandInput;
 import lombok.Getter;
@@ -54,11 +53,19 @@ public class Map {
         map[x][y].addEntity(entity);
     }
 
+    public void updateInteractions(int currentTimestamp) {
+        for (int i = 0; i < x_max; i++) {
+            for (int j = 0; j < y_max; j++) {
+                map[i][j].solveInteractions(currentTimestamp);
+            }
+        }
+    }
+
     public void updateAnimals() {
         for (int i = 0; i < x_max; i++) {
             for (int j = 0; j < y_max; j++) {
-                if (map[i][j].getAnimals() != null) {
-                    map[i][j].getAnimals().getFirst().moveAnimal(this, i, j);
+                if (map[i][j].getAnimal() != null && map[i][j].getAnimal().isScanned()) {
+                    map[i][j].getAnimal().moveAnimal(this, i, j);
                 }
             }
         }

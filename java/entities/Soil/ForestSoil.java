@@ -12,12 +12,12 @@ public class ForestSoil extends Soil {
     }
 
     @Override
-    public double soil_block() {
+    public double soilBlock() {
         return (waterRetention * 0.6 + leafLitter * 0.4) / 80 * 100;
     }
 
     @Override
-    public double soil_quality() {
+    public double soilQuality() {
         double score = (nitrogen * 1.2) + (organicMatter * 2) + (waterRetention * 1.5) + (leafLitter * 0.3);
         double normalizeScore = Math.max(0, Math.min(100, score));
         return Math.round(normalizeScore * 100) / 100.0;

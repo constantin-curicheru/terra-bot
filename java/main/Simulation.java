@@ -22,7 +22,8 @@ public class Simulation {
     private Robot robot;
     private int resumingTimestamp = 0;
     private int weatherChangeTimestamp = 0;
-    private int currentTimestamp = 0;
+    private boolean isWeatherChanged = false;
+    private int currentTimestamp = 1;
     SimulationInput simulationInput;
 
 
@@ -30,17 +31,21 @@ public class Simulation {
         return is_started;
     }
 
-    public void changeWeather(CommandInput commandInput, int timestamp) {
+    public void changeWeather(CommandInput commandInput) {
         weatherChangeTimestamp = currentTimestamp + 2;
         map.changeWeather(commandInput);
+        isWeatherChanged = true;
     }
 
     // Updating entities in the map
     public void updateSimulation() {
-        //map.updateAnimals();
-        if (currentTimestamp >= weatherChangeTimestamp) {
+        if (isWeatherChanged && currentTimestamp >= weatherChangeTimestamp) {
             map.resetWeather();
         }
+        if (currentTimestamp % 2 == 0) {
+            map.updateAnimals();
+        }
+        map.updateInteractions(currentTimestamp);
     }
 
     // Reading JSON input and running commands
@@ -50,14 +55,10 @@ public class Simulation {
         ArrayList<CommandInput> commands = input.getCommands();
         CommandRunner commandRunner = new CommandRunner();
 
-
-        //commands.sort(Comparator.comparingInt(CommandInput::getTimestamp));
         for (CommandInput command : commands) {
             ObjectNode objectNode = commandRunner.run(command, this, robot);
             result.add(objectNode);
-
         }
-
     }
 
     public void startSimulation() {
@@ -74,7 +75,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(get_specific_air(airInput), x, y);
+                map.add_entity(getSpecificAir(airInput), x, y);
             }
         }
 
@@ -84,7 +85,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(get_specific_soil(soilInput), x, y);
+                map.add_entity(getSpecificSoil(soilInput), x, y);
             }
         }
 
@@ -94,7 +95,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(get_water(waterInput), x, y);
+                map.add_entity(getWater(waterInput), x, y);
             }
         }
 
@@ -104,7 +105,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(get_specific_plant(plantInput), x, y);
+                map.add_entity(getSpecificPlant(plantInput), x, y);
             }
         }
 
@@ -114,7 +115,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                map.add_entity(get_specific_animal(animalInput), x, y);
+                map.add_entity(getSpecificAnimal(animalInput), x, y);
             }
         }
     }
@@ -125,7 +126,7 @@ public class Simulation {
         robot = null;
     }
 
-    private Soil get_specific_soil(SoilInput soilInput) {
+    private Soil getSpecificSoil(SoilInput soilInput) {
         String type = soilInput.getType();
         String name = soilInput.getName();
         double mass = soilInput.getMass();
@@ -149,7 +150,7 @@ public class Simulation {
         };
     }
 
-    private Air get_specific_air(AirInput airInput) {
+    private Air getSpecificAir(AirInput airInput) {
         String type = airInput.getType();
         String name = airInput.getName();
         double mass = airInput.getMass();
@@ -172,7 +173,7 @@ public class Simulation {
         };
     }
 
-    private Animal get_specific_animal(AnimalInput animalInput) {
+    private Animal getSpecificAnimal(AnimalInput animalInput) {
         String type = animalInput.getType();
         String name = animalInput.getName();
         double mass = animalInput.getMass();
@@ -187,7 +188,7 @@ public class Simulation {
         };
     }
 
-    private Plant get_specific_plant(PlantInput plantInput) {
+    private Plant getSpecificPlant(PlantInput plantInput) {
         String type = plantInput.getType();
         String name = plantInput.getName();
         double mass = plantInput.getMass();
@@ -202,7 +203,7 @@ public class Simulation {
         };
     }
 
-    private Water get_water(WaterInput waterInput) {
+    private Water getWater(WaterInput waterInput) {
         String name = waterInput.getName();
         String type = waterInput.getType();
         double mass = waterInput.getMass();

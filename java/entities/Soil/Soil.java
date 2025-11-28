@@ -18,11 +18,20 @@ public abstract class Soil extends Entity {
         this.organicMatter = organicMatter;
     }
 
-    public abstract double soil_block();
-    public abstract double soil_quality();
+    public double getWaterRetention() {
+        double normalizeScore = Math.max(0, Math.min(100, waterRetention));
+        return Math.round(normalizeScore * 100.0) / 100.0;
+    }
+
+    public void incWaterRetention() {
+        this.waterRetention += 0.1;
+    }
+
+    public abstract double soilBlock();
+    public abstract double soilQuality();
 
     public String getSoilQuality() {
-        double score = soil_quality();
+        double score = soilQuality();
         if (score >= 70) {
             return "good";
         } else if (score >= 40) {

@@ -23,7 +23,7 @@ public class Water extends Entity{
         this.isFrozen = isFrozen;
     }
 
-    public double water_quality() {
+    public double waterQuality() {
         double purity_score = purity / 100;
         double pH_score = 1 - abs(pH - 7.5) / 7.5;
         double salinity_score = 1 - (salinity / 350);
@@ -39,7 +39,7 @@ public class Water extends Entity{
     }
 
     public String getWaterQuality() {
-        double quality = water_quality();
+        double quality = waterQuality();
         if (quality >= 70) {
             return "good";
         } else if (quality >= 40) {

@@ -1,19 +1,25 @@
 package entities.Animals;
 
 import entities.Entity;
-import main.ComparingSquare;
+import lombok.Getter;
+import lombok.Setter;
 import main.Map;
-import main.Robot;
 import main.Square;
 
 import java.util.ArrayList;
 
 public abstract class Animal extends Entity {
+    @Setter
+    @Getter
     private State state;
 
     public Animal(String name, double mass, String type, State state) {
         super(name, mass, type);
         this.state = state;
+    }
+
+    public void incMass(double mass) {
+        this.mass += mass;
     }
 
     public abstract double animal_possibility_to_attack();
@@ -29,17 +35,9 @@ public abstract class Animal extends Entity {
         Square nextSquare = getNextSquare(map, x, y);
 
         // changing animal position
-        if (nextSquare.getAnimals() != null) {
-            nextSquare.getAnimals().removeFirst();
-            nextSquare.getAnimals().addFirst(this);
-            currSquare.getAnimals().removeFirst();
-            System.out.println("Animal moved from " + x + y);
-            return;
-        }
-
-        nextSquare.addEntity(this);
-        currSquare.getAnimals().removeFirst();
-        System.out.println("Animal moved from " + x + y);
+        nextSquare.setAnimal(this);
+        // TODO eat old animal
+        currSquare.setAnimal(null);
     }
 
     private Square getNextSquare(Map map, int x, int y) {
@@ -49,8 +47,8 @@ public abstract class Animal extends Entity {
         // Searching for squares with plant and water
         double bestQuality = 0;
         for (Square square : adjacentSquares) {
-            if (square.hasPlants() && square.hasWater()) {
-                double currQuality = square.getWater().water_quality();
+            if (square.hasPlant() && square.hasWater()) {
+                double currQuality = square.getWater().waterQuality();
                 if (currQuality > bestQuality) {
                     bestQuality = currQuality;
                     nextSquare = square;
@@ -63,7 +61,7 @@ public abstract class Animal extends Entity {
 
         // Else searching for squares with plants
         for (Square square : adjacentSquares) {
-            if (square.hasPlants()) {
+            if (square.hasPlant()) {
                 return square;
             }
         }
@@ -71,7 +69,7 @@ public abstract class Animal extends Entity {
         // Else searching for best quality water
         for (Square square : adjacentSquares) {
             if (square.hasWater()) {
-                double currQuality = square.getWater().water_quality();
+                double currQuality = square.getWater().waterQuality();
                 if (currQuality > bestQuality) {
                     bestQuality = currQuality;
                     nextSquare = square;

@@ -2,8 +2,11 @@ package entities.Plant;
 
 import entities.Entity;
 import lombok.Getter;
+import lombok.Setter;
 
 public abstract class Plant extends Entity {
+    @Getter
+    @Setter
     private double growth_level;
     private Maturity maturity;
 
@@ -11,6 +14,11 @@ public abstract class Plant extends Entity {
         super(name, mass, type);
         this.maturity = Maturity.YOUNG;
         this.growth_level = 0.0;
+    }
+
+    public void grow() {
+        this.growth_level += 0.2;
+        updateMaturity();
     }
 
     public void updateMaturity() {
@@ -33,10 +41,10 @@ public abstract class Plant extends Entity {
         }
     }
 
-    public abstract double oxigen_from_plant();
-    public abstract double plant_blocking();
+    public abstract double oxygenFromPlant();
+    public abstract double plantBlocking();
 
-    public double calculate_total_oxigen() {
-        return this.oxigen_from_plant() + this.maturity.oxigen_from_maturity;
+    public double calculateTotalOxygen() {
+        return this.oxygenFromPlant() + this.maturity.oxygenFromMaturity;
     }
 }
