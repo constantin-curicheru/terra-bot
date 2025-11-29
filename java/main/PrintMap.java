@@ -9,6 +9,7 @@ public class PrintMap {
     public ArrayNode runCommand(Simulation simulation) {
         SimMap simMap = simulation.getSimMap();
         ArrayNode result = objectMapper.createArrayNode();
+
         for (int j = 0; j < simMap.getY_max(); j++) {
             for (int i = 0; i < simMap.getX_max(); i++) {
                 ObjectNode squareNode = objectMapper.createObjectNode();

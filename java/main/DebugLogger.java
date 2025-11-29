@@ -48,7 +48,7 @@ public class DebugLogger {
         ArrayNode mapArray = mapper.createArrayNode();
 
         for (int j = 0; j < map.getY_max(); j++) {
-            for (int i = 0; i < map.getX_max(); i++) {git
+            for (int i = 0; i < map.getX_max(); i++) {
                 Square square = map.get_square(i, j);
                 ObjectNode squareNode = mapper.createObjectNode();
 

@@ -1,6 +1,7 @@
 package entities.Animals;
 
 import entities.Entity;
+import entities.Soil.Soil;
 import lombok.Getter;
 import lombok.Setter;
 import main.FeedingAnimals;
@@ -30,10 +31,10 @@ public abstract class Animal extends Entity {
     //public abstract void feed();
 
     public void moveAnimal(SimMap simMap, int x, int y, int currentTimestamp) {
-        if (this.ateTimestamp == currentTimestamp) {
+        double scannedTimeDiff = currentTimestamp - this.getScannedTimestamp();
+        if (ateTimestamp == currentTimestamp || scannedTimeDiff <= 0 || scannedTimeDiff % 2 == 1) {
             return;
         }
-
         Square currSquare = simMap.get_square(x, y);
         Square nextSquare = getNextSquare(simMap, x, y);
 
@@ -41,8 +42,20 @@ public abstract class Animal extends Entity {
 
         nextSquare.setAnimal(this);
         currSquare.setAnimal(null);
-        this.ateTimestamp = currentTimestamp;
 
+        // Animal → Soil & Water & Plant
+        Soil soil = nextSquare.getSoil();
+        if (soil != null && (this.getState() == State.WELL_FED)) {
+            int timestampDiff = currentTimestamp - this.getScannedTimestamp();
+            // Make sure updates don't happen exactly when it was scanned
+            if (timestampDiff > 0) {
+                soil.incOrganicMatter(this.getFecalOrganicMass());
+                this.setState(State.HUNGRY);
+                this.setFecalOrganicMass(0.0);
+            }
+        }
+
+        this.ateTimestamp = currentTimestamp;
     }
 
     private Square getNextSquare(SimMap simMap, int x, int y) {

@@ -17,12 +17,14 @@ public class CommandRunner {
         result.put("command", command.getCommand());
 
         // Checking if there is a difference between timestamps
+        DebugLogger logger = new DebugLogger();
         int currentTimestamp = simulation.getCurrentTimestamp();
         int commandTimestamp = command.getTimestamp();
         if (commandTimestamp - currentTimestamp > 1) {
-            for (int i = currentTimestamp; i < commandTimestamp; i++) {
+            for (int i = currentTimestamp + 1; i <= commandTimestamp; i++) {
                 simulation.setCurrentTimestamp(i);
                 simulation.updateSimulation(command);
+                logger.logMapToFile(simulation, command);
             }
         } else {
             simulation.setCurrentTimestamp(commandTimestamp);
@@ -84,6 +86,7 @@ public class CommandRunner {
 
         // Putting timestamp to result
         result.put("timestamp", command.getTimestamp());
+        logger.logMapToFile(simulation, command);
 
         return result;
     }

@@ -77,23 +77,28 @@ public class Robot {
             Square upSquare = simMap.get_square(x, y + 1);
             ComparingSquare upSquareComp = new ComparingSquare(0, 1, upSquare);
             adjacentSquare.add(upSquareComp);
+            System.out.println("UP " + upSquareComp.getSquare().getScore());
         }
         if (x + 1 < x_max) {
             Square rightSquare = simMap.get_square(x + 1, y);
             ComparingSquare rightSquareComp = new ComparingSquare(1, 0, rightSquare);
             adjacentSquare.add(rightSquareComp);
+            System.out.println("RIGHT " + rightSquareComp.getSquare().getScore());
         }
         if (y - 1 >= 0) {
             Square downSquare = simMap.get_square(x, y - 1);
             ComparingSquare downSquareComp = new ComparingSquare(0, -1, downSquare);
             adjacentSquare.add(downSquareComp);
+            System.out.println("DOWN " + downSquareComp.getSquare().getScore());
         }
         if (x - 1 >= 0) {
             Square leftSquare = simMap.get_square(x - 1, y);
             ComparingSquare leftSquareComp = new ComparingSquare(-1, 0, leftSquare);
             adjacentSquare.add(leftSquareComp);
+            System.out.println("LEFT " + leftSquareComp.getSquare().getScore());
         }
 
+        System.out.println("timestamp: " + simulation.getCurrentTimestamp());
         return adjacentSquare;
     }
 

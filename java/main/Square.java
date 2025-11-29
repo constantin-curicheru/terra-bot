@@ -23,27 +23,37 @@ public class Square {
         // Air → Animal
         if (air.isAirToxic()) {
             if (animal != null && animal.isScanned()) {
-                animal.setState(State.SICK);
+                int timestampDiff = currentTimestamp - animal.getScannedTimestamp();
+                if (timestampDiff > 0) {
+                    animal.setState(State.SICK);
+                }
             }
         }
         // Soil → Plant
         if (plant != null && plant.isScanned()) {
-                plant.grow();
-                if (plant.isDead()) {
-                    plant = null;
-                }
-        }
-        // Water → Plant & Air & Soil
-        if (water != null && water.isScanned()) {
-            int timestampDiff = currentTimestamp - water.getScannedTimestamp();
-            if (plant != null && plant.isScanned() && timestampDiff > 0) {
+            int timestampDiff = currentTimestamp - plant.getScannedTimestamp();
+            if (timestampDiff > 0) {
                 plant.grow();
                 if (plant.isDead()) {
                     plant = null;
                 }
             }
+        }
+        // Water → Plant & Air & Soil
+        if (water != null && water.isScanned()) {
+            int timestampDiffWater = currentTimestamp - water.getScannedTimestamp();
+            if (plant != null && plant.isScanned() && timestampDiffWater > 0) {
+                int timestampDiffPlant = currentTimestamp - plant.getScannedTimestamp();
+                // Make sure updates don't happen exactly when it was scanned
+                if (timestampDiffPlant > 0) {
+                    plant.grow();
+                    if (plant.isDead()) {
+                        plant = null;
+                    }
+                }
+            }
             // Every 2 iterations
-            if (timestampDiff > 0 && timestampDiff % 2 == 0) {
+            if (timestampDiffWater > 0 && timestampDiffWater % 2 == 0) {
                 if (soil != null) {
                     soil.incWaterRetention(0.1);
                 }
@@ -56,25 +66,13 @@ public class Square {
         if (plant != null && plant.isScanned()) {
             if (air != null) {
                 int timestampDiff = currentTimestamp - plant.getScannedTimestamp();
+                // Make sure updates don't happen exactly when it was scanned
                 if (timestampDiff > 0) {
                     air.incOxygenLevel(plant.calculateTotalOxygen());
                 }
             }
         }
-        // Animal → Soil & Water & Plant
-        if (animal != null && animal.isScanned()) {
-            if (soil != null && (animal.getState() == State.WELL_FED)) {
-                if (currentTimestamp - animal.getAteTimestamp() > 0) {
-                    soil.incOrganicMatter(animal.getFecalOrganicMass());
-                }
-            }
-            if (water != null) {
-                // TODO
-            }
-            if (plant != null) {
-                // TODO
-            }
-        }
+        // Animal → Soil & Water & Plant in moveAnimal
 
     }
 

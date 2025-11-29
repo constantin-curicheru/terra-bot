@@ -44,11 +44,9 @@ public class Simulation {
         if (isWeatherChanged && currentTimestamp >= weatherChangeTimestamp) {
             simMap.resetWeather();
         }
-        if (currentTimestamp % 2 == 0) {
-            simMap.updateAnimals(currentTimestamp);
-        }
+
+        simMap.updateAnimals(currentTimestamp);
         simMap.updateInteractions(currentTimestamp);
-        new DebugLogger().logMapToFile(this, commandInput);
     }
 
     public void startSimulation() {
