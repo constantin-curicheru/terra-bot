@@ -26,7 +26,7 @@ public class SimulationStarter {
      */
     public void executeSimulations(final InputLoader input, final ArrayNode result) {
         ArrayList<SimulationInput> simulations = input.getSimulations();
-        //new DebugLogger().clearLog();
+        new DebugLogger().clearLog();
 
         ArrayList<CommandInput> commands = input.getCommands();
         CommandRunner commandRunner = new CommandRunner();

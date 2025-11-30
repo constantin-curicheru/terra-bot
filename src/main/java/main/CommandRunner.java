@@ -23,7 +23,7 @@ public class CommandRunner {
         result.put("command", command.getCommand());
 
         // Checking if there is a difference between timestamps
-        //DebugLogger logger = new DebugLogger();
+        DebugLogger logger = new DebugLogger();
         int currentTimestamp = simulation.getCurrentTimestamp();
         int commandTimestamp = command.getTimestamp();
 
@@ -31,13 +31,11 @@ public class CommandRunner {
             for (int i = currentTimestamp; i <= commandTimestamp; i++) {
                 simulation.setCurrentTimestamp(i);
                 simulation.updateSimulation();
-                //logger.logMapToFile(simulation, command);
+                logger.logMapToFile(simulation, command);
             }
         } else {
             simulation.setCurrentTimestamp(commandTimestamp);
             simulation.updateSimulation();
-            System.out.println("Current timestamp: " + simulation.getCurrentTimestamp()
-                    + ", command timestamp: " + commandTimestamp);
         }
 
         //Checking if the battery is charging
@@ -100,7 +98,7 @@ public class CommandRunner {
 
         // Putting timestamp to result
         result.put("timestamp", command.getTimestamp());
-        //logger.logMapToFile(simulation, command);
+        logger.logMapToFile(simulation, command);
 
         return result;
     }

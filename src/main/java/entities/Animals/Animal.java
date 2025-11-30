@@ -54,8 +54,7 @@ public abstract class Animal extends Entity {
      */
     public void moveAnimal(final SimMap simMap, final int x,
                            final int y, final int currentTimestamp) {
-        int scannedTimeDiff = currentTimestamp - this.getScannedTimestamp() + 1;
-        System.out.println("Scanned dif " + scannedTimeDiff);
+        int scannedTimeDiff = currentTimestamp - this.getScannedTimestamp();
         if (ateTimestamp == currentTimestamp || scannedTimeDiff < 0 || scannedTimeDiff % 2 == 1) {
             return;
         }
@@ -89,7 +88,8 @@ public abstract class Animal extends Entity {
         // Searching for squares with plant and water
         double bestQuality = 0;
         for (Square square : adjacentSquares) {
-            if (square.hasPlant() && square.hasWater()) {
+            if (square.hasPlant() && square.getPlant().isScanned()
+                    && square.hasWater() && square.getWater().isScanned()) {
                 double currQuality = square.getWater().waterQuality();
                 if (currQuality > bestQuality) {
                     bestQuality = currQuality;
@@ -103,14 +103,14 @@ public abstract class Animal extends Entity {
 
         // Else searching for squares with plants
         for (Square square : adjacentSquares) {
-            if (square.hasPlant()) {
+            if (square.hasPlant() && square.getPlant().isScanned()) {
                 return square;
             }
         }
 
         // Else searching for best quality water
         for (Square square : adjacentSquares) {
-            if (square.hasWater()) {
+            if (square.hasWater() && square.getWater().isScanned()) {
                 double currQuality = square.getWater().waterQuality();
                 if (currQuality > bestQuality) {
                     bestQuality = currQuality;
@@ -131,9 +131,16 @@ public abstract class Animal extends Entity {
         int[] dirX = {0, 1, 0, -1};
         int[] dirY = {1, 0, -1, 0};
         ArrayList<Square> adjacentSquares = new ArrayList<>();
+        boolean isPredator = this.getType().equals("Carnivores") || this.getType().equals("Parasites");
+
         for (int i = 0; i < DIRECTIONS; i++) {
-            if (simMap.getSquare(x + dirX[i], y + dirY[i]) != null) {
-                adjacentSquares.add(simMap.getSquare(x + dirX[i], y + dirY[i]));
+            Square nextSquare = simMap.getSquare(x + dirX[i], y + dirY[i]);
+            if (nextSquare != null) {
+                // If the next square has an animal and the current one isn't a carnivore/parasite, skip it
+                if (!isPredator && nextSquare.hasAnimal()) {
+                    continue;
+                }
+                adjacentSquares.add(nextSquare);
             }
         }
         return adjacentSquares;
