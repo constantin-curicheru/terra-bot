@@ -3,14 +3,20 @@ package main;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import entities.Entity;
 
 import java.util.List;
 import java.util.Map;
 
 public class PrintKnowledgeBase {
     private final ObjectMapper objectMapper = new ObjectMapper();
-    public ArrayNode runCommand(Simulation simulation) {
+
+    /**
+     * Executes the print command.
+     *
+     * @param simulation The current simulation instance containing the Robot.
+     * @return An ArrayNode containing the serialized knowledge base.
+     */
+    public ArrayNode runCommand(final Simulation simulation) {
         ArrayNode result = objectMapper.createArrayNode();
         Robot robot = simulation.getRobot();
         Map<String, List<String>> database = robot.getDatabase();

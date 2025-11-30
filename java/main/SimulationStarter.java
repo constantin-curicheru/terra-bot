@@ -17,10 +17,16 @@ public class SimulationStarter {
         this.nrOfSimulation = 0;
     }
 
-    // Reading JSON input and running commands
-    public void executeSimulations(InputLoader input, ArrayNode result) {
+    /**
+     * Iterates through the list of commands and executes them.
+     * Manages the start and end of individual simulation sessions.
+     *
+     * @param input  The input loader containing simulation data and commands.
+     * @param result The JSON array to store the output of executed commands.
+     */
+    public void executeSimulations(final InputLoader input, final ArrayNode result) {
         ArrayList<SimulationInput> simulations = input.getSimulations();
-        new DebugLogger().clearLog();
+        //new DebugLogger().clearLog();
 
         ArrayList<CommandInput> commands = input.getCommands();
         CommandRunner commandRunner = new CommandRunner();
@@ -48,7 +54,9 @@ public class SimulationStarter {
             result.add(objectNode);
         }
     }
-    private void startSimulation(ArrayList<SimulationInput> simulations, CommandInput command, ArrayNode result) {
+
+    private void startSimulation(final ArrayList<SimulationInput> simulations,
+                                 final CommandInput command, final ArrayNode result) {
         ObjectNode node = new ObjectMapper().createObjectNode();
         node.put("command", command.getCommand());
         node.put("message", "Simulation has started.");
@@ -61,7 +69,7 @@ public class SimulationStarter {
         currentSimulation.setCurrentTimestamp(command.getTimestamp());
     }
 
-    private void endSimulation(CommandInput command, ArrayNode result) {
+    private void endSimulation(final CommandInput command, final ArrayNode result) {
         ObjectNode node = new ObjectMapper().createObjectNode();
         node.put("command", command.getCommand());
         node.put("message", "Simulation has ended.");
@@ -72,7 +80,7 @@ public class SimulationStarter {
         currentSimulation = null;
     }
 
-    private void simulationNotStarted(CommandInput command, ArrayNode result) {
+    private void simulationNotStarted(final CommandInput command, final ArrayNode result) {
         ObjectNode node = new ObjectMapper().createObjectNode();
         node.put("command", command.getCommand());
         node.put("message", "ERROR: Simulation not started. Cannot perform action");
@@ -80,7 +88,7 @@ public class SimulationStarter {
         result.add(node);
     }
 
-    private void simulationStarted(CommandInput command, ArrayNode result) {
+    private void simulationStarted(final CommandInput command, final ArrayNode result) {
         ObjectNode node = new ObjectMapper().createObjectNode();
         node.put("command", command.getCommand());
         node.put("message", "ERROR: Simulation already started. Cannot perform action");

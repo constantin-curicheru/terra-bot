@@ -8,18 +8,25 @@ import entities.Plant.Plant;
 import entities.Water;
 
 public class FeedingAnimals {
-    private final Square currentSquare;
+    private static final double STANDARD_FECAL_AMOUNT = 0.5;
+    private static final double MIXED_FECAL_AMOUNT = 0.8;
+    private static final double WATER_INTAKE_RATE = 0.08;
+
     private final Square nextSquare;
     private final Animal animal;
     private final int currentTimestamp;
 
-    public FeedingAnimals(int currentTimestamp, Square currentSquare, Square nextSquare) {
-        this.currentSquare = currentSquare;
+    public FeedingAnimals(final int currentTimestamp, final Square currentSquare,
+                          final Square nextSquare) {
         this.nextSquare = nextSquare;
         this.animal = currentSquare.getAnimal();
         this.currentTimestamp = currentTimestamp;
     }
 
+    /**
+     * Executes the feeding process. Determines if the animal is a carnivore/parasite
+     * or herbivore and delegates to the appropriate feeding method.
+     */
     public void feedAnimal() {
         if (animal instanceof Carnivores || animal instanceof Parasites) {
             // If the animal is Carnivore or Parasite
@@ -39,18 +46,17 @@ public class FeedingAnimals {
         animal.incMass(nextSquare.getAnimal().getMass());
 
         // set organic matter
-        updateAnimalFecal(0.5);
+        updateAnimalFecal(STANDARD_FECAL_AMOUNT);
     }
 
     private void eatWaterOrPlant() {
         // If both Water and Plant exist and are scanned
         Plant plant = nextSquare.getPlant();
         Water water = nextSquare.getWater();
-        if ((water != null) && water.isScanned() &&
-                (plant != null) && plant.isScanned()) {
-            double intakeRate = 0.08;
+        if ((water != null) && water.isScanned()
+                && (plant != null) && plant.isScanned()) {
             double waterMass = water.getMass();
-            double waterToDrink = Math.min(animal.getMass() * intakeRate, waterMass);
+            double waterToDrink = Math.min(animal.getMass() * WATER_INTAKE_RATE, waterMass);
 
             // Removing water from the source
             water.decMass(waterToDrink);
@@ -58,7 +64,7 @@ public class FeedingAnimals {
             animal.incMass(waterToDrink + plant.getMass());
 
             // Setting organicMatter for soil TODO make it work after a iteration
-            updateAnimalFecal(0.8);
+            updateAnimalFecal(MIXED_FECAL_AMOUNT);
 
             // Kill plant
             nextSquare.setPlant(null);
@@ -66,28 +72,26 @@ public class FeedingAnimals {
         }
 
         if ((water != null) && water.isScanned()) {
-            double intakeRate = 0.08;
             double waterMass = water.getMass();
-            double waterToDrink = Math.min(animal.getMass() * intakeRate, waterMass);
+            double waterToDrink = Math.min(animal.getMass() * WATER_INTAKE_RATE, waterMass);
 
             // Removing water from the source
             water.decMass(waterToDrink);
 
             animal.incMass(waterToDrink);
 
-            updateAnimalFecal(0.5);
+            updateAnimalFecal(STANDARD_FECAL_AMOUNT);
             return;
         }
         if ((plant != null) && plant.isScanned()) {
             animal.incMass(plant.getMass());
-            updateAnimalFecal(0.5);
+            updateAnimalFecal(STANDARD_FECAL_AMOUNT);
             // Kill plant
             nextSquare.setPlant(null);
-            return;
         }
     }
 
-    private void updateAnimalFecal(double fecalMass) {
+    private void updateAnimalFecal(final double fecalMass) {
         animal.setFecalOrganicMass(fecalMass);
         animal.setState(State.WELL_FED);
         animal.setAteTimestamp(currentTimestamp);

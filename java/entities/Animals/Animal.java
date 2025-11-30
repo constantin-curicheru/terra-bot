@@ -12,30 +12,54 @@ import java.util.ArrayList;
 @Getter
 @Setter
 public abstract class Animal extends Entity {
+    private static final double MAX_PERCENTAGE = 100.0;
+    private static final double ATTACK_DIVISOR = 10.0;
+    private static final int DIRECTIONS = 4;
+
     private State state;
     private double fecalOrganicMass;
     private int ateTimestamp;
 
-    public Animal(String name, double mass, String type, State state) {
+    public Animal(final String name, final double mass, final String type, final State state) {
         super(name, mass, type);
         this.state = state;
         this.fecalOrganicMass = 0;
         this.ateTimestamp = 0;
     }
 
-    public abstract double animal_possibility_to_attack();
+    /**
+     * Abstract method to determine the animal's likelihood of attacking.
+     *
+     * @return The attack probability value.
+     */
+    public abstract double animalPossibilityToAttack();
 
-    public double animal_attack() {
-        return (100 - this.animal_possibility_to_attack()) / 10.0;
+    /**
+     * Calculates the attack damage or threat level of the animal.
+     *
+     * @return The calculated attack value.
+     */
+    public double animalAttack() {
+        return (MAX_PERCENTAGE - this.animalPossibilityToAttack()) / ATTACK_DIVISOR;
     }
-    //public abstract void feed();
 
-    public void moveAnimal(SimMap simMap, int x, int y, int currentTimestamp) {
-        double scannedTimeDiff = currentTimestamp - this.getScannedTimestamp();
-        if (ateTimestamp == currentTimestamp || scannedTimeDiff <= 0 || scannedTimeDiff % 2 == 1) {
+    /**
+     * Moves the animal to an adjacent square based on food/water availability.
+     * Also handles feeding logic if a suitable target is found.
+     *
+     * @param simMap           The simulation map.
+     * @param x                Current x-coordinate.
+     * @param y                Current y-coordinate.
+     * @param currentTimestamp The current simulation timestamp.
+     */
+    public void moveAnimal(final SimMap simMap, final int x,
+                           final int y, final int currentTimestamp) {
+        int scannedTimeDiff = currentTimestamp - this.getScannedTimestamp() + 1;
+        System.out.println("Scanned dif " + scannedTimeDiff);
+        if (ateTimestamp == currentTimestamp || scannedTimeDiff < 0 || scannedTimeDiff % 2 == 1) {
             return;
         }
-        Square currSquare = simMap.get_square(x, y);
+        Square currSquare = simMap.getSquare(x, y);
         Square nextSquare = getNextSquare(simMap, x, y);
 
         new FeedingAnimals(currentTimestamp, currSquare, nextSquare).feedAnimal();
@@ -58,7 +82,7 @@ public abstract class Animal extends Entity {
         this.ateTimestamp = currentTimestamp;
     }
 
-    private Square getNextSquare(SimMap simMap, int x, int y) {
+    private Square getNextSquare(final SimMap simMap, final int x, final int y) {
         Square nextSquare = null;
         ArrayList<Square> adjacentSquares = getAdjacentSquares(simMap, x, y);
 
@@ -103,13 +127,13 @@ public abstract class Animal extends Entity {
 
     }
 
-    private ArrayList<Square> getAdjacentSquares(SimMap simMap, int x, int y) {
+    private ArrayList<Square> getAdjacentSquares(final SimMap simMap, final int x, final int y) {
         int[] dirX = {0, 1, 0, -1};
         int[] dirY = {1, 0, -1, 0};
         ArrayList<Square> adjacentSquares = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            if (simMap.get_square(x + dirX[i], y + dirY[i]) != null) {
-                adjacentSquares.add(simMap.get_square(x + dirX[i], y + dirY[i]));
+        for (int i = 0; i < DIRECTIONS; i++) {
+            if (simMap.getSquare(x + dirX[i], y + dirY[i]) != null) {
+                adjacentSquares.add(simMap.getSquare(x + dirX[i], y + dirY[i]));
             }
         }
         return adjacentSquares;

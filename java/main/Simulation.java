@@ -1,11 +1,38 @@
 package main;
 
-import entities.Air.*;
-import entities.Animals.*;
-import entities.Plant.*;
-import entities.Soil.*;
+import entities.Air.TemperateAir;
+import entities.Air.DesertAir;
+import entities.Air.MountainAir;
+import entities.Air.PolarAir;
+import entities.Air.TropicalAir;
+import entities.Air.Air;
+import entities.Animals.Carnivores;
+import entities.Animals.Detritivores;
+import entities.Animals.Herbivores;
+import entities.Animals.Omnivores;
+import entities.Animals.Parasites;
+import entities.Animals.Animal;
+import entities.Plant.Algae;
+import entities.Plant.Ferns;
+import entities.Plant.FloweringPlants;
+import entities.Plant.GymnospermsPlants;
+import entities.Plant.Mosses;
+import entities.Plant.Plant;
+import entities.Soil.DesertSoil;
+import entities.Soil.ForestSoil;
+import entities.Soil.GrasslandSoil;
+import entities.Soil.Soil;
+import entities.Soil.SwampSoil;
+import entities.Soil.TundraSoil;
 import entities.Water;
-import fileio.*;
+import fileio.AirInput;
+import fileio.AnimalInput;
+import fileio.CommandInput;
+import fileio.PairInput;
+import fileio.PlantInput;
+import fileio.SimulationInput;
+import fileio.SoilInput;
+import fileio.WaterInput;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,24 +41,26 @@ import java.util.List;
 @Getter
 @Setter
 public class Simulation {
-    private boolean is_started;
+    private boolean isStarted;
     private SimMap simMap;
     private Robot robot;
     private int resumingTimestamp = 0;
     private int weatherChangeTimestamp = 0;
     private boolean isWeatherChanged = false;
     private int currentTimestamp = 1;
-    SimulationInput simulationInput;
+    private SimulationInput simulationInput;
 
-    public Simulation(SimulationInput simulationInput) {
+    public Simulation(final SimulationInput simulationInput) {
         this.simulationInput = simulationInput;
     }
 
-    public boolean isSimulationStarted() {
-        return is_started;
-    }
-
-    public void changeWeather(CommandInput commandInput) {
+    /**
+     * Changes the weather in the simulation based on the command input.
+     * Sets the timestamp for when the weather effect concludes.
+     *
+     * @param commandInput The command containing weather change details.
+     */
+    public void changeWeather(final CommandInput commandInput) {
         weatherChangeTimestamp = currentTimestamp + 2;
         boolean weatherChanged = simMap.changeWeather(commandInput);
         if (weatherChanged) {
@@ -39,18 +68,27 @@ public class Simulation {
         }
     }
 
-    // Updating entities in the map
-    public void updateSimulation(CommandInput commandInput) {
+    /**
+     * Updates the simulation state for the current timestamp.
+     * Handles weather resets, animal updates, and interaction resolutions.
+     *
+     */
+    public void updateSimulation() {
         if (isWeatherChanged && currentTimestamp >= weatherChangeTimestamp) {
             simMap.resetWeather();
         }
-
+        System.out.println("Current timestamp" + currentTimestamp);
         simMap.updateAnimals(currentTimestamp);
         simMap.updateInteractions(currentTimestamp);
     }
 
+    /**
+     * Initializes the simulation.
+     * Sets up the map, robot, and populates the map with entities (Air, Soil, Water,
+     * Plants, Animals) based on the input configuration.
+     */
     public void startSimulation() {
-        is_started = true;
+        isStarted = true;
         String[] dimensions = simulationInput.getTerritoryDim().split("x");
         simMap = new SimMap(Integer.parseInt(dimensions[0]), Integer.parseInt(dimensions[1]));
         robot = new Robot();
@@ -63,17 +101,17 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                simMap.add_entity(getSpecificAir(airInput), x, y);
+                simMap.addEntity(getSpecificAir(airInput), x, y);
             }
         }
 
-        List<SoilInput> SoilInputs = simulationInput.getTerritorySectionParams().getSoil();
-        for (SoilInput soilInput : SoilInputs) {
+        List<SoilInput> soilInputs = simulationInput.getTerritorySectionParams().getSoil();
+        for (SoilInput soilInput : soilInputs) {
             List<PairInput> sections = soilInput.getSections();
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                simMap.add_entity(getSpecificSoil(soilInput), x, y);
+                simMap.addEntity(getSpecificSoil(soilInput), x, y);
             }
         }
 
@@ -83,7 +121,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                simMap.add_entity(getWater(waterInput), x, y);
+                simMap.addEntity(getWater(waterInput), x, y);
             }
         }
 
@@ -93,7 +131,7 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                simMap.add_entity(getSpecificPlant(plantInput), x, y);
+                simMap.addEntity(getSpecificPlant(plantInput), x, y);
             }
         }
 
@@ -103,12 +141,12 @@ public class Simulation {
             for (PairInput section : sections) {
                 int x = section.getX();
                 int y = section.getY();
-                simMap.add_entity(getSpecificAnimal(animalInput), x, y);
+                simMap.addEntity(getSpecificAnimal(animalInput), x, y);
             }
         }
     }
 
-    private Soil getSpecificSoil(SoilInput soilInput) {
+    private Soil getSpecificSoil(final SoilInput soilInput) {
         String type = soilInput.getType();
         String name = soilInput.getName();
         double mass = soilInput.getMass();
@@ -123,16 +161,21 @@ public class Simulation {
         double salinity = soilInput.getSalinity();
 
         return switch (type) {
-            case "ForestSoil" -> new ForestSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, leafLitter);
-            case "SwampSoil" -> new SwampSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, waterLogging);
-            case "DesertSoil" -> new DesertSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, salinity);
-            case "GrasslandSoil" -> new GrasslandSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, rootDensity);
-            case "TundraSoil" -> new TundraSoil(name, mass, type, nitrogen, waterRetention, soilpH, organicMatter, permafrostDepth);
+            case "ForestSoil" -> new ForestSoil(name, mass, type, nitrogen,
+                    waterRetention, soilpH, organicMatter, leafLitter);
+            case "SwampSoil" -> new SwampSoil(name, mass, type, nitrogen,
+                    waterRetention, soilpH, organicMatter, waterLogging);
+            case "DesertSoil" -> new DesertSoil(name, mass, type, nitrogen,
+                    waterRetention, soilpH, organicMatter, salinity);
+            case "GrasslandSoil" -> new GrasslandSoil(name, mass, type, nitrogen,
+                    waterRetention, soilpH, organicMatter, rootDensity);
+            case "TundraSoil" -> new TundraSoil(name, mass, type, nitrogen,
+                    waterRetention, soilpH, organicMatter, permafrostDepth);
             default -> null;
         };
     }
 
-    private Air getSpecificAir(AirInput airInput) {
+    private Air getSpecificAir(final AirInput airInput) {
         String type = airInput.getType();
         String name = airInput.getName();
         double mass = airInput.getMass();
@@ -146,16 +189,21 @@ public class Simulation {
         double iceCrystalConcentration = airInput.getIceCrystalConcentration();
 
         return switch (type) {
-            case "DesertAir" -> new DesertAir(name, mass, type, humidity, temperature, oxygenLevel, dustParticles);
-            case "MountainAir" -> new MountainAir(name, mass, type, humidity, temperature, oxygenLevel, altitude);
-            case "PolarAir" -> new PolarAir(name, mass, type, humidity, temperature, oxygenLevel, iceCrystalConcentration);
-            case "TropicalAir" -> new TropicalAir(name, mass, type, humidity, temperature, oxygenLevel, co2Level);
-            case "TemperateAir" -> new TemperateAir(name, mass, type, humidity, temperature, oxygenLevel, pollenLevel);
+            case "DesertAir" -> new DesertAir(name, mass, type, humidity,
+                    temperature, oxygenLevel, dustParticles);
+            case "MountainAir" -> new MountainAir(name, mass, type, humidity,
+                    temperature, oxygenLevel, altitude);
+            case "PolarAir" -> new PolarAir(name, mass, type, humidity,
+                    temperature, oxygenLevel, iceCrystalConcentration);
+            case "TropicalAir" -> new TropicalAir(name, mass, type, humidity,
+                    temperature, oxygenLevel, co2Level);
+            case "TemperateAir" -> new TemperateAir(name, mass, type, humidity,
+                    temperature, oxygenLevel, pollenLevel);
             default -> null;
         };
     }
 
-    private Animal getSpecificAnimal(AnimalInput animalInput) {
+    private Animal getSpecificAnimal(final AnimalInput animalInput) {
         String type = animalInput.getType();
         String name = animalInput.getName();
         double mass = animalInput.getMass();
@@ -170,7 +218,7 @@ public class Simulation {
         };
     }
 
-    private Plant getSpecificPlant(PlantInput plantInput) {
+    private Plant getSpecificPlant(final PlantInput plantInput) {
         String type = plantInput.getType();
         String name = plantInput.getName();
         double mass = plantInput.getMass();
@@ -185,7 +233,7 @@ public class Simulation {
         };
     }
 
-    private Water getWater(WaterInput waterInput) {
+    private Water getWater(final WaterInput waterInput) {
         String name = waterInput.getName();
         String type = waterInput.getType();
         double mass = waterInput.getMass();
@@ -196,6 +244,7 @@ public class Simulation {
         double contaminantIndex = waterInput.getContaminantIndex();
         boolean isFrozen = waterInput.isFrozen();
 
-        return new Water(name, mass, type, salinity, pH, purity, turbidity, contaminantIndex, isFrozen);
+        return new Water(name, mass, type, salinity, pH, purity, turbidity,
+                contaminantIndex, isFrozen);
     }
 }

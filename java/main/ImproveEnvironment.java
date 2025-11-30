@@ -6,20 +6,31 @@ import fileio.CommandInput;
 import java.util.List;
 
 public class ImproveEnvironment {
+    private static final int ENERGY_COST = 10;
+    private static final double OXYGEN_BOOST = 0.3;
+    private static final double ORGANIC_BOOST = 0.3;
+    private static final double HUMIDITY_BOOST = 0.2;
+    private static final double RETENTION_BOOST = 0.2;
+
     private final Square square;
     private final Robot robot;
     private final ObjectNode result;
     private final CommandInput commandInput;
 
-    public ImproveEnvironment(Simulation simulation, CommandInput commandInput, ObjectNode result) {
+    public ImproveEnvironment(final Simulation simulation, final CommandInput commandInput,
+                              final ObjectNode result) {
         this.commandInput = commandInput;
         this.robot = simulation.getRobot();
-        this.square = simulation.getSimMap().get_square(robot.getX(), robot.getY());
+        this.square = simulation.getSimMap().getSquare(robot.getX(), robot.getY());
         this.result = result;
     }
 
+    /**
+     * Executes the logic to improve the environment based on the improvement type.
+     * Checks for energy, inventory, and knowledge prerequisites before applying changes.
+     */
     public void runCommand() {
-        if (robot.getEnergyPoints() < 10) {
+        if (robot.getEnergyPoints() < ENERGY_COST) {
             result.put("message", "ERROR: Not enough battery left. Cannot perform action");
             return;
         }
@@ -64,29 +75,31 @@ public class ImproveEnvironment {
             case "increaseMoisture":
                 increaseMoisture(name);
                 break;
+            default:
+                break;
         }
-        robot.discharge(10);
+        robot.discharge(ENERGY_COST);
     }
 
-    private void plantVegetation(String name) {
-        square.getAir().incOxygenLevel(0.3);
+    private void plantVegetation(final String name) {
+        square.getAir().incOxygenLevel(OXYGEN_BOOST);
         String output = "The " + name + " was planted successfully.";
         result.put("message", output);
         robot.getInventory().get(name).removeFirst();
 
     }
-    private void fertilizeSoil(String name) {
-        square.getSoil().incOrganicMatter(0.3);
+    private void fertilizeSoil(final String name) {
+        square.getSoil().incOrganicMatter(ORGANIC_BOOST);
         String output = "The soil was successfully fertilized using " + name;
         result.put("message", output);
     }
-    private void increaseHumidity(String name) {
-        square.getAir().incHumidity(0.2);
+    private void increaseHumidity(final String name) {
+        square.getAir().incHumidity(HUMIDITY_BOOST);
         String output = "The humidity was successfully increased using " + name;
         result.put("message", output);
     }
-    private void increaseMoisture(String name) {
-        square.getSoil().incWaterRetention(0.2);
+    private void increaseMoisture(final String name) {
+        square.getSoil().incWaterRetention(RETENTION_BOOST);
         String output = "The moisture was successfully increased using " + name;
         result.put("message", output);
     }

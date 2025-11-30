@@ -1,12 +1,20 @@
 package entities.Animals;
 
 public class Parasites extends Animal {
-    public Parasites(String name, double mass, String type) {
+    private static final double ATTACK_CHANCE = 10.0;
+
+    public Parasites(final String name, final double mass, final String type) {
         super(name, mass, type, State.HUNGRY);
     }
 
+    /**
+     * Determines the attack probability for a Parasite.
+     * Can be overridden by subclasses to define specific aggression levels.
+     *
+     * @return The attack probability percentage (10.0).
+     */
     @Override
-    public double animal_possibility_to_attack() {
-        return 10;
+    public double animalPossibilityToAttack() {
+        return ATTACK_CHANCE;
     }
 }

@@ -5,11 +5,17 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fileio.CommandInput;
 
-import java.util.Objects;
-
 public class CommandRunner {
     private final ObjectMapper objectMapper = new ObjectMapper();
-    public ObjectNode run(CommandInput command, Simulation simulation) {
+
+    /**
+     * Executes a specific command based on the input data.
+     *
+     * @param command    The command input containing action details and timestamp.
+     * @param simulation The current state of the simulation.
+     * @return An ObjectNode containing the result of the command execution.
+     */
+    public ObjectNode run(final CommandInput command, final Simulation simulation) {
         Robot robot = simulation.getRobot();
         ObjectNode result = objectMapper.createObjectNode();
 
@@ -17,18 +23,21 @@ public class CommandRunner {
         result.put("command", command.getCommand());
 
         // Checking if there is a difference between timestamps
-        DebugLogger logger = new DebugLogger();
+        //DebugLogger logger = new DebugLogger();
         int currentTimestamp = simulation.getCurrentTimestamp();
         int commandTimestamp = command.getTimestamp();
+
         if (commandTimestamp - currentTimestamp > 1) {
-            for (int i = currentTimestamp + 1; i <= commandTimestamp; i++) {
+            for (int i = currentTimestamp; i <= commandTimestamp; i++) {
                 simulation.setCurrentTimestamp(i);
-                simulation.updateSimulation(command);
-                logger.logMapToFile(simulation, command);
+                simulation.updateSimulation();
+                //logger.logMapToFile(simulation, command);
             }
         } else {
             simulation.setCurrentTimestamp(commandTimestamp);
-            simulation.updateSimulation(command);
+            simulation.updateSimulation();
+            System.out.println("Current timestamp: " + simulation.getCurrentTimestamp()
+                    + ", command timestamp: " + commandTimestamp);
         }
 
         //Checking if the battery is charging
@@ -53,7 +62,8 @@ public class CommandRunner {
                 result.put("message", robotResponse);
                 break;
             case "getEnergyStatus":
-                String energyStatus = "TerraBot has " + robot.getEnergyPoints() + " energy points left.";
+                String energyStatus = "TerraBot has " + robot.getEnergyPoints()
+                        + " energy points left.";
                 result.put("message", energyStatus);
                 break;
             case "rechargeBattery":
@@ -66,7 +76,9 @@ public class CommandRunner {
                 if (simulation.isWeatherChanged()) {
                     result.put("message", "The weather has changed.");
                 } else {
-                    result.put("message", "ERROR: The weather change does not affect the environment. Cannot perform action");
+                    result.put("message",
+                            "ERROR: The weather change does not affect"
+                                   + " the environment. Cannot perform action");
                 }
                 break;
             case "scanObject":
@@ -82,11 +94,13 @@ public class CommandRunner {
             case "improveEnvironment":
                 new ImproveEnvironment(simulation, command, result).runCommand();
                 break;
+            default:
+                break;
         }
 
         // Putting timestamp to result
         result.put("timestamp", command.getTimestamp());
-        logger.logMapToFile(simulation, command);
+        //logger.logMapToFile(simulation, command);
 
         return result;
     }

@@ -13,13 +13,22 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Square {
+    private static final double ENV_UPDATE_AMOUNT = 0.1;
+
     private Air air;
     private Soil soil;
     private Water water;
     private Plant plant;
     private Animal animal;
 
-    public void solveInteractions(int currentTimestamp) {
+    /**
+     * Resolves interactions between entities present in this square based on the
+     * current timestamp. Updates states for plants growing, animals getting sick,
+     * and environmental factors change.
+     *
+     * @param currentTimestamp The current simulation time.
+     */
+    public void solveInteractions(final int currentTimestamp) {
         // Air → Animal
         if (air.isAirToxic()) {
             if (animal != null && animal.isScanned()) {
@@ -55,10 +64,10 @@ public class Square {
             // Every 2 iterations
             if (timestampDiffWater > 0 && timestampDiffWater % 2 == 0) {
                 if (soil != null) {
-                    soil.incWaterRetention(0.1);
+                    soil.incWaterRetention(ENV_UPDATE_AMOUNT);
                 }
                 if (air != null) {
-                    air.incHumidity(0.1);
+                    air.incHumidity(ENV_UPDATE_AMOUNT);
                 }
             }
         }
@@ -76,6 +85,12 @@ public class Square {
 
     }
 
+    /**
+     * Calculates the difficulty score of this square for the Robot.
+     * Used for pathfinding logic.
+     *
+     * @return An integer representing the traversal cost/risk.
+     */
     public int getScore() {
         double sum = 0;
         int count = 0;
@@ -86,7 +101,7 @@ public class Square {
 
         double possibilityToBeAttackedByAnimal = 0;
         if (this.hasAnimal()) {
-            possibilityToBeAttackedByAnimal = this.animal.animal_attack();
+            possibilityToBeAttackedByAnimal = this.animal.animalAttack();
             count++;
         }
 
@@ -95,13 +110,20 @@ public class Square {
             possibilityToGetStuckInPlants = this.plant.plantBlocking();
             count++;
         }
-        sum = possibilityToGetStuckInSoil + possibilityToGetDamagedByAir + possibilityToBeAttackedByAnimal + possibilityToGetStuckInPlants;
+        sum = possibilityToGetStuckInSoil + possibilityToGetDamagedByAir
+                + possibilityToBeAttackedByAnimal + possibilityToGetStuckInPlants;
 
         double mean = Math.abs(sum / count);
         return (int) Math.round(mean);
     }
 
-    public void addEntity(Entity entity) {
+    /**
+     * Adds an entity to this square, updating the specific entity reference
+     * based on its type.
+     *
+     * @param entity The entity to add.
+     */
+    public void addEntity(final Entity entity) {
         switch (entity) {
             case null -> {
                 return;
@@ -116,14 +138,29 @@ public class Square {
         }
     }
 
+    /**
+     * Checks if water is present in this square.
+     *
+     * @return true if water exists, false otherwise.
+     */
     public boolean hasWater() {
         return water != null;
     }
 
+    /**
+     * Checks if an animal is present in this square.
+     *
+     * @return true if an animal exists, false otherwise.
+     */
     public boolean hasAnimal() {
         return animal != null;
     }
 
+    /**
+     * Checks if a plant is present in this square.
+     *
+     * @return true if a plant exists, false otherwise.
+     */
     public boolean hasPlant() {
         return plant != null;
     }

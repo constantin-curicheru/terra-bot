@@ -2,28 +2,46 @@ package main;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import entities.Air.*;
+import entities.Air.Air;
+import entities.Air.DesertAir;
+import entities.Air.MountainAir;
+import entities.Air.PolarAir;
+import entities.Air.TemperateAir;
+import entities.Air.TropicalAir;
 import entities.Animals.Animal;
 import entities.Plant.Plant;
-import entities.Soil.*;
+import entities.Soil.DesertSoil;
+import entities.Soil.ForestSoil;
+import entities.Soil.GrasslandSoil;
+import entities.Soil.Soil;
+import entities.Soil.SwampSoil;
+import entities.Soil.TundraSoil;
 import entities.Water;
 
 public class PrintEnvConditions {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ObjectNode result = objectMapper.createObjectNode();
 
-    public ObjectNode runCommand(Simulation simulation, Robot robot) {
+    /**
+     * Executes the print environment conditions command.
+     * Collects data on Soil, Plants, Animals, Water, and Air at the robot's coordinates.
+     *
+     * @param simulation The current simulation instance.
+     * @param robot      The robot whose location is being queried.
+     * @return An ObjectNode containing the detailed environment report.
+     */
+    public ObjectNode runCommand(final Simulation simulation, final Robot robot) {
         int x = robot.getX();
         int y = robot.getY();
-        printSoil(simulation.getSimMap().get_square(x, y).getSoil());
-        printPlants(simulation.getSimMap().get_square(x, y).getPlant());
-        printAnimals(simulation.getSimMap().get_square(x, y).getAnimal());
-        printWater(simulation.getSimMap().get_square(x, y).getWater());
-        printAir(simulation.getSimMap().get_square(x, y).getAir());
+        printSoil(simulation.getSimMap().getSquare(x, y).getSoil());
+        printPlants(simulation.getSimMap().getSquare(x, y).getPlant());
+        printAnimals(simulation.getSimMap().getSquare(x, y).getAnimal());
+        printWater(simulation.getSimMap().getSquare(x, y).getWater());
+        printAir(simulation.getSimMap().getSquare(x, y).getAir());
         return result;
     }
 
-    private void printPlants(Plant plant) {
+    private void printPlants(final Plant plant) {
         if (plant == null) {
             return;
         }
@@ -35,7 +53,7 @@ public class PrintEnvConditions {
         result.set("plants", plantNode);
     }
 
-    private void printAnimals(Animal animal) {
+    private void printAnimals(final Animal animal) {
         if (animal == null) {
             return;
         }
@@ -47,7 +65,7 @@ public class PrintEnvConditions {
         result.set("animals", animalNode);
     }
 
-    private void printWater(Water water) {
+    private void printWater(final Water water) {
         if (water == null) {
             return;
         }
@@ -59,7 +77,7 @@ public class PrintEnvConditions {
         result.set("water", waterNode);
     }
 
-    private void printAir(Air air) {
+    private void printAir(final Air air) {
         if (air == null) {
             return;
         }
@@ -86,7 +104,7 @@ public class PrintEnvConditions {
         result.set("air", airNode);
     }
 
-    private void printSoil(Soil soil) {
+    private void printSoil(final Soil soil) {
         if (soil == null) {
             return;
         }
