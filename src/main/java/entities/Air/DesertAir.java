@@ -48,7 +48,7 @@ public final class DesertAir extends Air {
         if (isStorm) {
             finalScore -= STORM_PENALTY;
         }
-        return finalScore;
+        return Math.max(0, Math.min(MAX_PERCENTAGE, finalScore));
     }
 
     /**

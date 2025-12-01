@@ -5,6 +5,8 @@ import lombok.Setter;
 
 @Getter
 public abstract class Entity {
+    private static final double MAX_PERCENTAGE = 100.0;
+
     protected String name;
     protected double mass;
     protected String type;
@@ -16,6 +18,15 @@ public abstract class Entity {
         this.name = name;
         this.mass = mass;
         this.type = type;
+    }
+
+    /**
+     * Gets the rounded entity mass.
+     *
+     * @return A value rounded to two decimal places.
+     */
+    public double getMass() {
+        return Math.round(mass * MAX_PERCENTAGE) / MAX_PERCENTAGE;
     }
 
     /**

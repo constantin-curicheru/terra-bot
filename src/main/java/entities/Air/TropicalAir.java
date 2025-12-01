@@ -58,7 +58,7 @@ public class TropicalAir extends Air {
             finalScore += rainfall * RAINFALL_BONUS_WEIGHT;
         }
 
-        return finalScore;
+        return Math.max(0, Math.min(MAX_PERCENTAGE, finalScore));
     }
 
     /**

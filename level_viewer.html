@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TerraBot Ultimate Debugger</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #121212; color: #eee; display: flex; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* Layout */
+        #main-view { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px; overflow-y: auto; }
+        #inspector-panel { width: 340px; background: #1e1e1e; border-left: 1px solid #333; padding: 20px; overflow-y: auto; box-shadow: -2px 0 10px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 15px; }
+        
+        /* Command Banner */
+        #command-banner { width: 90%; background: #2d2d30; border: 1px solid #3e3e42; padding: 15px; margin-bottom: 20px; border-radius: 8px; text-align: center; display: flex; justify-content: space-between; align-items: center; }
+        #cmd-text { font-size: 20px; font-weight: bold; color: #ffd700; text-shadow: 0 0 5px rgba(255, 215, 0, 0.2); }
+        #time-text { font-size: 16px; color: #4ec9b0; font-family: monospace; }
+
+        /* Controls */
+        .controls { display: flex; gap: 10px; margin-bottom: 10px; }
+        button { padding: 8px 16px; cursor: pointer; background: #007acc; color: white; border: none; border-radius: 4px; font-weight: bold; }
+        button:hover { background: #005f9e; }
+
+        /* Grid */
+        #grid-container { display: grid; gap: 3px; background: #000; padding: 3px; border-radius: 4px; }
+        
+        .cell { width: 90px; height: 90px; background: #252526; border: 1px solid #3e3e42; cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 10px; transition: all 0.1s; }
+        .cell:hover { border-color: #fff; z-index: 2; transform: scale(1.05); }
+        .cell.selected { border: 2px solid #ffd700; z-index: 3; }
+
+        /* Visuals */
+        .water-bg { background-color: rgba(0, 100, 200, 0.2); }
+        .frozen-bg { background: repeating-linear-gradient(45deg, rgba(0, 100, 200, 0.2), rgba(0, 100, 200, 0.2) 10px, rgba(200, 230, 255, 0.3) 10px, rgba(200, 230, 255, 0.3) 20px); }
+        .coord { position: absolute; top: 2px; right: 4px; color: #555; font-size: 9px; }
+        
+        .tag { padding: 2px 4px; border-radius: 3px; margin: 1px; display: flex; align-items: center; gap: 4px; width: 85%; justify-content: center; font-size: 9px; }
+        .plant { background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid #2ecc71; }
+        .animal { background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid #e74c3c; }
+        .dead { text-decoration: line-through; opacity: 0.7; }
+        .scanned-icon { font-size: 10px; margin-right: 3px; }
+
+        /* Inspector Styles */
+        h2 { margin-top: 0; color: #ffd700; border-bottom: 1px solid #444; padding-bottom: 10px; }
+        .info-block { background: #252526; border-radius: 6px; padding: 10px; border: 1px solid #333; position: relative; }
+        .info-title { color: #4ec9b0; font-weight: bold; margin-bottom: 5px; font-size: 13px; text-transform: uppercase; border-bottom: 1px solid #333; padding-bottom: 3px; }
+        .prop-row { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; border-bottom: 1px solid #2a2a2a; }
+        .prop-key { color: #888; }
+        .prop-val { color: #ccc; text-align: right; }
+        
+        /* Badges */
+        .badge { position: absolute; top: 8px; right: 8px; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        .scanned { background: #2ecc71; color: #000; }
+        .unscanned { background: #555; color: #aaa; }
+        .state-hungry { color: #ff6b6b; font-weight: bold; }
+        .state-sick { color: #a29bfe; font-weight: bold; }
+        .toxic { color: #ff4757; font-weight: bold; }
+        .safe { color: #2ecc71; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="main-view">
+        <div id="command-banner">
+            <div><div style="font-size:10px; color:#888;">COMMAND</div><div id="cmd-text">WAITING...</div></div>
+            <div id="time-text">T: 0</div>
+        </div>
+        <div class="controls">
+            <label style="cursor:pointer; background:#333; padding:8px; border-radius:4px;">
+                📂 Load debug.json <input type="file" id="fileInput" accept=".json" style="display:none">
+            </label>
+            <button onclick="changeFrame(-1)">❮ Prev</button>
+            <button onclick="changeFrame(1)">Next ❯</button>
+        </div>
+        <div id="grid-container"></div>
+    </div>
+
+    <div id="inspector-panel">
+        <h2>Inspector</h2>
+        <div id="inspector-content" style="color:#555; text-align:center; margin-top:50px;">Select a cell</div>
+    </div>
+
+    <script>
+        let history = [];
+        let currentIndex = 0;
+        let selectedCell = null;
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    let json = JSON.parse(evt.target.result);
+                    history = Array.isArray(json) ? json : [json];
+                    currentIndex = 0;
+                    renderFrame();
+                } catch (err) { alert("Invalid JSON: " + err); }
+            };
+            reader.readAsText(file);
+        });
+
+        function changeFrame(delta) {
+            if (!history.length) return;
+            const newIndex = currentIndex + delta;
+            if (newIndex >= 0 && newIndex < history.length) {
+                currentIndex = newIndex;
+                renderFrame();
+            }
+        }
+
+        function renderFrame() {
+            if (!history.length) return;
+            const frame = history[currentIndex];
+            const mapData = frame.map_snapshot;
+            
+            document.getElementById('cmd-text').innerText = frame.command_str || "UNKNOWN";
+            document.getElementById('time-text').innerText = "T: " + frame.timestamp;
+
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+
+            let maxX = 0, maxY = 0;
+            mapData.forEach(c => {
+                if (c.section[0] > maxX) maxX = c.section[0];
+                if (c.section[1] > maxY) maxY = c.section[1];
+            });
+
+            container.style.gridTemplateColumns = `repeat(${maxX + 1}, 90px)`;
+
+            for (let y = maxY; y >= 0; y--) {
+                for (let x = 0; x <= maxX; x++) {
+                    const cellData = mapData.find(c => c.section[0] === x && c.section[1] === y);
+                    const div = document.createElement('div');
+                    div.className = 'cell';
+                    div.innerHTML = `<span class="coord">${x},${y}</span>`;
+
+                    if (selectedCell && selectedCell.x === x && selectedCell.y === y) {
+                        div.classList.add('selected');
+                        updateInspector(cellData);
+                    }
+
+                    if (cellData) {
+                        if (cellData.water) {
+                            div.classList.add(cellData.water.isFrozen ? 'frozen-bg' : 'water-bg');
+                            if(cellData.water.isScanned) div.innerHTML += `<div style="position:absolute; bottom:2px; right:2px;">💧</div>`;
+                        }
+                        
+                        if (cellData.plants) {
+                            cellData.plants.forEach(p => {
+                                let icon = p.isScanned ? '<span class="scanned-icon">👁️</span>' : '';
+                                let deadClass = p.isDead ? 'dead' : '';
+                                let deadIcon = p.isDead ? '💀' : '';
+                                div.innerHTML += `<div class="tag plant ${deadClass}">${icon} ${p.type} ${deadIcon}</div>`;
+                            });
+                        }
+                        if (cellData.animals) {
+                            cellData.animals.forEach(a => {
+                                let icon = a.isScanned ? '<span class="scanned-icon">👁️</span>' : '';
+                                div.innerHTML += `<div class="tag animal">${icon} ${a.type}</div>`;
+                            });
+                        }
+
+                        div.onclick = () => {
+                            document.querySelectorAll('.cell.selected').forEach(el => el.classList.remove('selected'));
+                            div.classList.add('selected');
+                            selectedCell = { x, y };
+                            updateInspector(cellData);
+                        };
+                    }
+                    container.appendChild(div);
+                }
+            }
+        }
+
+        function updateInspector(data) {
+            const panel = document.getElementById('inspector-content');
+            if (!data) { panel.innerHTML = 'Empty'; return; }
+
+            let html = ``;
+
+            const createBlock = (title, obj, showScanned) => {
+                if (!obj) return '';
+                let rows = '';
+                for (const [k, v] of Object.entries(obj)) {
+                    if(k === 'isScanned') continue; 
+                    
+                    let displayVal = v;
+                    if (typeof v === 'number' && !Number.isInteger(v)) displayVal = v.toFixed(3);
+                    
+                    // Highlight States & Toxicity
+                    if (k === 'state') {
+                        if (v === 'HUNGRY') displayVal = `<span class="state-hungry">HUNGRY</span>`;
+                        if (v === 'SICK') displayVal = `<span class="state-sick">SICK</span>`;
+                    }
+                    if (k === 'is_toxic') {
+                        displayVal = v ? `<span class="toxic">YES (DANGER)</span>` : `<span class="safe">NO</span>`;
+                    }
+
+                    rows += `<div class="prop-row"><span class="prop-key">${k}</span><span class="prop-val">${displayVal}</span></div>`;
+                }
+                
+                let badge = '';
+                if(showScanned) {
+                    badge = obj.isScanned 
+                        ? `<div class="badge scanned">SCANNED</div>` 
+                        : `<div class="badge unscanned">UNKNOWN</div>`;
+                }
+
+                return `<div class="info-block">${badge}<div class="info-title">${title}</div>${rows}</div>`;
+            };
+
+            html += createBlock("Soil", data.soil, false);
+            html += createBlock("Air", data.air, false);
+            html += createBlock("Water", data.water, true);
+
+            if (data.plants) data.plants.forEach((p, i) => html += createBlock(`Plant #${i+1}`, p, true));
+            if (data.animals) data.animals.forEach((a, i) => html += createBlock(`Animal #${i+1}`, a, true));
+
+            panel.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

@@ -48,7 +48,7 @@ public class PolarAir extends Air {
             finalScore -= windSpeed * WIND_PENALTY_WEIGHT;
         }
 
-        return finalScore;
+        return Math.max(0, Math.min(MAX_PERCENTAGE, finalScore));
     }
 
     /**

@@ -9,6 +9,7 @@ public class SimMap {
     @Getter
     private int xMax;
     @Getter
+
     private int yMax;
 
     public SimMap(final int xMax, final int yMax) {

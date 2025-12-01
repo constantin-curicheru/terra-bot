@@ -24,6 +24,16 @@ public abstract class Soil extends Entity {
     }
 
     /**
+     * Gets the normalized organic matter score.
+     *
+     * @return A value between 0 and 100, rounded to two decimal places.
+     */
+    public double getOrganicMatter() {
+        double normalizeScore = Math.max(0, Math.min(MAX_PERCENTAGE, organicMatter));
+        return Math.round(normalizeScore * MAX_PERCENTAGE) / MAX_PERCENTAGE;
+    }
+
+    /**
      * Gets the normalized water retention score.
      *
      * @return A value between 0 and 100, rounded to two decimal places.

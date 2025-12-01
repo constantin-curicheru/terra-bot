@@ -50,7 +50,7 @@ public class MountainAir extends Air {
             finalScore -= peopleHiking * HIKER_PENALTY_WEIGHT;
         }
 
-        return finalScore;
+        return Math.max(0, Math.min(MAX_PERCENTAGE, finalScore));
     }
 
     /**

@@ -78,8 +78,8 @@ public class Simulation {
             simMap.resetWeather();
         }
 
-        simMap.updateAnimals(currentTimestamp);
         simMap.updateInteractions(currentTimestamp);
+        simMap.updateAnimals(currentTimestamp);
     }
 
     /**

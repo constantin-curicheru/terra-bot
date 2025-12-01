@@ -27,16 +27,17 @@ public class CommandRunner {
         int currentTimestamp = simulation.getCurrentTimestamp();
         int commandTimestamp = command.getTimestamp();
 
-        if (commandTimestamp - currentTimestamp > 1) {
-            for (int i = currentTimestamp; i <= commandTimestamp; i++) {
-                simulation.setCurrentTimestamp(i);
-                simulation.updateSimulation();
-                logger.logMapToFile(simulation, command);
-            }
-        } else {
-            simulation.setCurrentTimestamp(commandTimestamp);
+        // Catching up the simulation if there is a difference between timestamps
+        for (int i = currentTimestamp + 1; i < commandTimestamp; i++) {
+            simulation.setCurrentTimestamp(i);
             simulation.updateSimulation();
+            logger.logMapToFile(simulation, command);
         }
+
+        // This runs in all cases (whether there was a gap or not)
+        simulation.setCurrentTimestamp(commandTimestamp);
+        simulation.updateSimulation();
+
 
         //Checking if the battery is charging
         if (command.getTimestamp() < simulation.getResumingTimestamp()) {

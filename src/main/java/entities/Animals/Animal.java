@@ -131,12 +131,14 @@ public abstract class Animal extends Entity {
         int[] dirX = {0, 1, 0, -1};
         int[] dirY = {1, 0, -1, 0};
         ArrayList<Square> adjacentSquares = new ArrayList<>();
-        boolean isPredator = this.getType().equals("Carnivores") || this.getType().equals("Parasites");
+        boolean isPredator = this.getType().equals("Carnivores")
+                || this.getType().equals("Parasites");
 
         for (int i = 0; i < DIRECTIONS; i++) {
             Square nextSquare = simMap.getSquare(x + dirX[i], y + dirY[i]);
             if (nextSquare != null) {
-                // If the next square has an animal and the current one isn't a carnivore/parasite, skip it
+                // If the next square has an animal and
+                // the current one isn't a carnivore/parasite, skip it
                 if (!isPredator && nextSquare.hasAnimal()) {
                     continue;
                 }

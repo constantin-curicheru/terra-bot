@@ -108,6 +108,7 @@ public class PrintEnvConditions {
         if (soil == null) {
             return;
         }
+
         ObjectNode soilNode = objectMapper.createObjectNode();
         soilNode.put("type", soil.getType());
         soilNode.put("name", soil.getName());
